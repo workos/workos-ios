@@ -854,6 +854,21 @@ import Testing
         #expect(result.id == "user_01E4ZCR3C56J083X43JQXF3JK5")
     }
 
+    @Test func getIdentitySendsExpectedRequest() async throws {
+        let (client, recorder) = makeTestClient(
+            responding:
+                #"{"object":"user","id":"user_01E4ZCR3C56J083X43JQXF3JK5","first_name":"Marcelina","last_name":"Davis","name":"Marcelina Davis","profile_picture_url":"https://workoscdn.com/images/v1/123abc","email":"marcelina.davis@example.com","email_verified":true,"external_id":"f1ffa2b2-c20b-4d39-be5c-212726e11222","metadata":{"timezone":"America/New_York"},"last_sign_in_at":"2025-06-25T19:07:33.155Z","locale":"en-US","created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}"#
+        )
+        let result = try await client.userManagement.getIdentity(
+            provider: "sample-provider", idpId: "sample-idp-id")
+
+        let request = try #require(recorder.lastRequest)
+        #expect(request.httpMethod == "GET")
+        #expect(
+            request.url?.path == "/user_management/users/identities/sample-provider/sample-idp-id")
+        #expect(result.id == "user_01E4ZCR3C56J083X43JQXF3JK5")
+    }
+
     @Test func deleteWaitlistEntrySendsExpectedRequest() async throws {
         let (client, recorder) = makeTestClient(responding: #"{}"#)
         try await client.userManagement.deleteWaitlistEntry(id: "sample-id")
