@@ -217,6 +217,20 @@ import Testing
         #expect(request.url?.path == "/agents/instances/sample-agent-instance-id")
     }
 
+    @Test func listRegistrationsSendsExpectedRequest() async throws {
+        let (client, recorder) = makeTestClient(
+            responding:
+                #"{"data":[{"id":"agent_reg_01EHWNCE74X7JSDV0X3SZ3KJNY","agent_identity":{"id":"agent_identity_01EHWNCE74X7JSDV0X3SZ3KJNY","userland_user_id":"user_01E4ZCR3C56J083X43JQXF3JK5","created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"},"organization_id":"org_01EHQMYV6MBK39QC5PZXHY59C3","status":"verified","revoked_at":null,"kind":"service_auth","claim":{"id":"agent_reg_claim_01EHWNCE74X7JSDV0X3SZ3KJNY","claim_completion":{"id":"agent_reg_claim_attempt_01EHWNCE74X7JSDV0X3SZ3KJNY","created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z","expires_at":"2026-01-15T12:00:00.000Z","claimed_at":"2026-01-15T12:00:00.000Z"},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z","expires_at":"2026-01-15T12:00:00.000Z"},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}],"list_metadata":{"before":null,"after":null}}"#
+        )
+        let result = try await client.agents.listRegistrations()
+
+        let request = try #require(recorder.lastRequest)
+        #expect(request.httpMethod == "GET")
+        #expect(request.url?.path == "/agents/registrations")
+        #expect(result.data.count == 1)
+        #expect(result.data.first?.id == "agent_reg_01EHWNCE74X7JSDV0X3SZ3KJNY")
+    }
+
     @Test func getRegistrationSendsExpectedRequest() async throws {
         let (client, recorder) = makeTestClient(
             responding:
