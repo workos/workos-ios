@@ -78,16 +78,19 @@ private struct EmptyBody: Codable {}
         formatter.dateFormat = format
         // HTTP-dates have whole-second precision, so this is 2 to 3 seconds away.
         let retryAt = formatter.string(from: Date().addingTimeInterval(3))
+        let retryDate = try #require(formatter.date(from: retryAt))
         let (client, recorder) = makeTestClient(stubs: [
             .init(statusCode: 503, data: Data("{}".utf8), headers: ["Retry-After": retryAt]),
             .init(statusCode: 200, data: Data("{}".utf8), headers: [:]),
         ])
-        let start = Date()
         _ = try await client.transport.request(
             method: "GET", path: "things", query: [], body: nil, options: nil, as: EmptyBody.self)
 
         #expect(recorder.allRequests.count == 2)
-        #expect(Date().timeIntervalSince(start) >= 1.8)
+        // Compare with the date in the header, not with elapsed time. Then slow
+        // setup cannot make a correct retry fail. The tolerance is for the
+        // difference between the wall clock and the sleep clock.
+        #expect(Date().timeIntervalSince(retryDate) >= -0.1)
     }
 
     @Test(arguments: ["120", "1e12", "Fri, 31 Dec 9999 23:59:59 GMT"])
