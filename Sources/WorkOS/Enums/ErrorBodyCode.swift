@@ -95,6 +95,7 @@ public enum ErrorBodyCode: RawRepresentable, Codable, Sendable, Hashable {
     case invalidOneTimeCode
     case invalidOrganization
     case invalidOrganizationId
+    case invalidOrganizationMembership
     case invalidPasswordHash
     case invalidPendingAuthenticationToken
     case invalidRefreshToken
@@ -150,6 +151,7 @@ public enum ErrorBodyCode: RawRepresentable, Codable, Sendable, Hashable {
     case phoneNumberRequired
     case productionFeatureRequiresBilling
     case radarChallenge
+    case radarEmailChallenge
     case radarSignUpChallenge
     case radarSmsChallenge
     case radarSmsSignInChallenge
@@ -287,6 +289,7 @@ public enum ErrorBodyCode: RawRepresentable, Codable, Sendable, Hashable {
         case "invalid_one_time_code": self = .invalidOneTimeCode
         case "invalid_organization": self = .invalidOrganization
         case "invalid_organization_id": self = .invalidOrganizationId
+        case "invalid_organization_membership": self = .invalidOrganizationMembership
         case "invalid_password_hash": self = .invalidPasswordHash
         case "invalid_pending_authentication_token": self = .invalidPendingAuthenticationToken
         case "invalid_refresh_token": self = .invalidRefreshToken
@@ -346,6 +349,7 @@ public enum ErrorBodyCode: RawRepresentable, Codable, Sendable, Hashable {
         case "phone_number_required": self = .phoneNumberRequired
         case "production_feature_requires_billing": self = .productionFeatureRequiresBilling
         case "radar_challenge": self = .radarChallenge
+        case "radar_email_challenge": self = .radarEmailChallenge
         case "radar_sign_up_challenge": self = .radarSignUpChallenge
         case "radar_sms_challenge": self = .radarSmsChallenge
         case "radar_sms_sign_in_challenge": self = .radarSmsSignInChallenge
@@ -485,6 +489,7 @@ public enum ErrorBodyCode: RawRepresentable, Codable, Sendable, Hashable {
         case .invalidOneTimeCode: return "invalid_one_time_code"
         case .invalidOrganization: return "invalid_organization"
         case .invalidOrganizationId: return "invalid_organization_id"
+        case .invalidOrganizationMembership: return "invalid_organization_membership"
         case .invalidPasswordHash: return "invalid_password_hash"
         case .invalidPendingAuthenticationToken: return "invalid_pending_authentication_token"
         case .invalidRefreshToken: return "invalid_refresh_token"
@@ -544,6 +549,7 @@ public enum ErrorBodyCode: RawRepresentable, Codable, Sendable, Hashable {
         case .phoneNumberRequired: return "phone_number_required"
         case .productionFeatureRequiresBilling: return "production_feature_requires_billing"
         case .radarChallenge: return "radar_challenge"
+        case .radarEmailChallenge: return "radar_email_challenge"
         case .radarSignUpChallenge: return "radar_sign_up_challenge"
         case .radarSmsChallenge: return "radar_sms_challenge"
         case .radarSmsSignInChallenge: return "radar_sms_sign_in_challenge"
@@ -688,6 +694,7 @@ public enum ErrorBodyCode: RawRepresentable, Codable, Sendable, Hashable {
         .invalidOneTimeCode,
         .invalidOrganization,
         .invalidOrganizationId,
+        .invalidOrganizationMembership,
         .invalidPasswordHash,
         .invalidPendingAuthenticationToken,
         .invalidRefreshToken,
@@ -743,6 +750,7 @@ public enum ErrorBodyCode: RawRepresentable, Codable, Sendable, Hashable {
         .phoneNumberRequired,
         .productionFeatureRequiresBilling,
         .radarChallenge,
+        .radarEmailChallenge,
         .radarSignUpChallenge,
         .radarSmsChallenge,
         .radarSmsSignInChallenge,
