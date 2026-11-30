@@ -168,8 +168,9 @@ public struct Session: Sendable {
         self.init(client: client, sessionData: sessionData, uncheckedCookiePassword: cookiePassword)
     }
 
-    /// Authenticate against the configured client's JWKS. Requires a signed
-    /// RS256 token with `sub` and `exp`. A cookie user must match the signed sub;
+    /// Authenticate against the configured client's JWKS. Requires a token
+    /// signed with RS256 or ES256 that has `sub` and `exp`. The SDK ignores JWKS
+    /// keys that it cannot use. A cookie user must match the signed sub;
     /// its other profile fields remain cookie data, not verified JWT claims.
     /// Tokens that are not user access tokens (agent and widget tokens) fail
     /// with `invalid_jwt`.
