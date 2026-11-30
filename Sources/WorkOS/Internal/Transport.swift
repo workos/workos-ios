@@ -128,15 +128,44 @@ public struct Transport: Sendable {
         }
     }
 
-    private func backoffNanoseconds(attempt: Int, retryAfter: String?) -> UInt64 {
-        if let retryAfter, let seconds = Double(retryAfter) {
-            return UInt64(max(0, seconds) * 1_000_000_000)
+    /// Longest wait honored from `Retry-After`, so a bad header cannot hang the caller.
+    static let maximumRetryAfter: TimeInterval = 60
+
+    func backoffNanoseconds(attempt: Int, retryAfter: String?) -> UInt64 {
+        if let retryAfter {
+            let requested: TimeInterval?
+            if let seconds = Double(retryAfter) {
+                requested = seconds.isFinite ? seconds : nil
+            } else {
+                requested = httpDate(retryAfter)?.timeIntervalSinceNow
+            }
+            if let requested {
+                return UInt64(min(max(0, requested), Self.maximumRetryAfter) * 1_000_000_000)
+            }
         }
         let base = 1.0 * pow(2.0, Double(attempt - 1))
         let capped = min(base, 30.0)
         let jitter = capped * 0.5 * Double.random(in: -1...1)
         let delay = max(0, capped + jitter)
         return UInt64(delay * 1_000_000_000)
+    }
+
+    /// Parse an HTTP-date in any of the three formats of RFC 9110 §5.6.7.
+    private func httpDate(_ value: String) -> Date? {
+        let formatter = DateFormatter()
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.timeZone = TimeZone(secondsFromGMT: 0)
+        for format in [
+            "EEE, dd MMM yyyy HH:mm:ss 'GMT'",
+            "EEEE, dd-MMM-yy HH:mm:ss 'GMT'",
+            "EEE MMM d HH:mm:ss yyyy",
+        ] {
+            formatter.dateFormat = format
+            if let date = formatter.date(from: value) {
+                return date
+            }
+        }
+        return nil
     }
 
     private func makeError(statusCode: Int, data: Data, requestID: String?) -> WorkOSError {
