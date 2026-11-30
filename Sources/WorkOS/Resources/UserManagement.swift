@@ -1109,6 +1109,30 @@ public struct UserManagement: Sendable {
         )
     }
 
+    /// Get a user by identity
+    ///
+    /// Get the user that holds an identity, by the identity's provider and its ID in that provider, as returned by [Get user identities](https://workos.com/docs/reference/authkit/identity/list).
+    ///
+    /// - Parameter provider: The OAuth provider of the identity, the same value you pass as `provider` to [Get authorization URL](https://workos.com/docs/reference/authkit/authentication/get-authorization-url) (case-insensitive).
+    /// - Parameter idpId: The unique ID of the user in the external identity provider.
+    /// - Parameter requestOptions: Per-request overrides (idempotency key, API key, headers, timeout).
+    public func getIdentity(
+        provider: String,
+        idpId: String,
+        requestOptions: RequestOptions? = nil
+    ) async throws -> User {
+        let path =
+            "user_management/users/identities/\(PathEncoding.segment(provider))/\(PathEncoding.segment(idpId))"
+        return try await transport.request(
+            method: "GET",
+            path: path,
+            query: [],
+            body: nil,
+            options: requestOptions,
+            as: User.self
+        )
+    }
+
     /// Get a user
     ///
     /// Get the details of an existing user.

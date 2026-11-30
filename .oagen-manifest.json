@@ -770,6 +770,7 @@
     "Sources/WorkOS/Models/InvalidMetadataErrorBody.swift",
     "Sources/WorkOS/Models/InvalidOneTimeCodeErrorBody.swift",
     "Sources/WorkOS/Models/InvalidOrganizationIdErrorBody.swift",
+    "Sources/WorkOS/Models/InvalidOrganizationMembershipErrorBody.swift",
     "Sources/WorkOS/Models/InvalidPasswordHashErrorBody.swift",
     "Sources/WorkOS/Models/InvalidPendingAuthenticationTokenErrorBody.swift",
     "Sources/WorkOS/Models/InvalidProfileOAuthErrorBody.swift",
@@ -957,6 +958,7 @@
     "Sources/WorkOS/Models/RadarDetectionStaleAccountDetails.swift",
     "Sources/WorkOS/Models/RadarDetectionUnrecognizedDeviceDetails.swift",
     "Sources/WorkOS/Models/RadarEmailChallengeCodeSessionAuthenticateRequest.swift",
+    "Sources/WorkOS/Models/RadarEmailChallengeErrorBody.swift",
     "Sources/WorkOS/Models/RadarListEntryAlreadyPresentResponse.swift",
     "Sources/WorkOS/Models/RadarSignUpChallengeErrorBody.swift",
     "Sources/WorkOS/Models/RadarSmsChallengeCodeSessionAuthenticateRequest.swift",
@@ -2355,6 +2357,14 @@
     "POST /widgets/token": {
       "sdkMethod": "createToken",
       "service": "widgets"
+    },
+    "GET /agents/registrations": {
+      "sdkMethod": "listRegistrations",
+      "service": "agents"
+    },
+    "GET /user_management/users/identities/{provider}/{idp_id}": {
+      "sdkMethod": "getIdentity",
+      "service": "userManagement"
     }
   }
 }

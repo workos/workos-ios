@@ -19,11 +19,13 @@ public struct Connect: Sendable {
     /// - Parameter externalAuthId: Identifier provided when AuthKit redirected to your login page.
     /// - Parameter user: The user to create or update in AuthKit.
     /// - Parameter userConsentOptions: Array of [User Consent Options](https://workos.com/docs/reference/workos-connect/standalone/user-consent-options) to store with the session.
+    /// - Parameter organizationId: The ID of the organization to bind the authorization to. The user must be an active member of it, and the organization picker is not shown.
     /// - Parameter requestOptions: Per-request overrides (idempotency key, API key, headers, timeout).
     public func completeOAuth2(
         externalAuthId: String,
         user: UserObject,
         userConsentOptions: [UserConsentOption]? = nil,
+        organizationId: String? = nil,
         requestOptions: RequestOptions? = nil
     ) async throws -> ExternalAuthCompleteResponse {
         let path = "authkit/oauth2/complete"
@@ -31,6 +33,7 @@ public struct Connect: Sendable {
         body.set("external_auth_id", externalAuthId)
         body.set("user", user)
         body.set("user_consent_options", userConsentOptions)
+        body.set("organization_id", organizationId)
         return try await transport.request(
             method: "POST",
             path: path,
