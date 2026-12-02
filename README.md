@@ -92,7 +92,7 @@ Store the returned access token and refresh token in the Keychain, replacing the
 let sessions = SessionManager(client: workos, store: KeychainSessionStore())
 
 // At launch.
-let state = await sessions.restore()
+let state = try await sessions.restore()
 
 // After the code exchange.
 try await sessions.signIn(authentication)

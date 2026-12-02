@@ -64,32 +64,32 @@ import Testing
 
     // MARK: - Restore and sign in
 
-    @Test func restoreWithNothingStoredIsSignedOut() async {
+    @Test func restoreWithNothingStoredIsSignedOut() async throws {
         let (manager, recorder) = Self.makeManager()
         #expect(await manager.state == .unknown)
-        #expect(await manager.restore() == .signedOut)
+        #expect(try await manager.restore() == .signedOut)
         #expect(await manager.state == .signedOut)
         #expect(recorder.allRequests.isEmpty)
     }
 
-    @Test func restoreWithAStoredSessionIsSignedIn() async {
+    @Test func restoreWithAStoredSessionIsSignedIn() async throws {
         let session = Self.stored(accessToken: Self.jwt(expiresIn: 3600))
         let store = InMemorySessionStore(data: Self.encoded(session))
         let (manager, _) = Self.makeManager(store: store)
-        #expect(await manager.restore() == .signedIn(session))
+        #expect(try await manager.restore() == .signedIn(session))
     }
 
     @Test func restoreClearsAValueThatDoesNotDecode() async throws {
         let store = InMemorySessionStore(data: Data("not json".utf8))
         let (manager, _) = Self.makeManager(store: store)
-        #expect(await manager.restore() == .signedOut)
+        #expect(try await manager.restore() == .signedOut)
         #expect(try await store.load() == nil)
     }
 
     @Test func signInPersistsThenPublishes() async throws {
         let store = InMemorySessionStore()
         let (manager, _) = Self.makeManager(store: store)
-        await manager.restore()
+        try await manager.restore()
         let response = try Coding.makeDecoder().decode(
             AuthenticateResponse.self, from: Data(authenticateResponseJSON.utf8))
 
@@ -102,9 +102,9 @@ import Testing
         #expect(await manager.state == .signedIn(session))
     }
 
-    @Test func signInDoesNotPublishWhenTheStoreFails() async {
+    @Test func signInDoesNotPublishWhenTheStoreFails() async throws {
         let (manager, _) = Self.makeManager(store: FailingSaveStore())
-        await manager.restore()
+        try await manager.restore()
         let response = try! Coding.makeDecoder().decode(
             AuthenticateResponse.self, from: Data(authenticateResponseJSON.utf8))
 
@@ -126,7 +126,7 @@ import Testing
             }
             return seen
         }
-        await manager.restore()
+        try await manager.restore()
         try await manager.signOut()
         #expect(await collector.value == [.signedOut, .signedOut])
     }
@@ -160,7 +160,7 @@ import Testing
         let store = InMemorySessionStore(
             data: Self.encoded(Self.stored(accessToken: Self.jwt(expiresIn: -10))))
         let (manager, recorder) = Self.makeManager(stubs: [Self.okResponse], store: store)
-        await manager.restore()
+        try await manager.restore()
 
         let token = try await manager.accessToken()
 
@@ -191,7 +191,7 @@ import Testing
         let store = InMemorySessionStore(
             data: Self.encoded(Self.stored(accessToken: Self.jwt(expiresIn: -10))))
         let (manager, recorder) = Self.makeManager(stubs: [Self.okResponse], store: store)
-        await manager.restore()
+        try await manager.restore()
 
         async let first = manager.accessToken()
         async let second = manager.accessToken()
@@ -214,7 +214,7 @@ import Testing
                     accessToken: Self.jwt(expiresIn: -10, organizationId: "org_123"),
                     refreshToken: "refresh_stored")))
         let (manager, recorder) = Self.makeManager(stubs: [Self.okResponse], store: store)
-        await manager.restore()
+        try await manager.restore()
 
         let outcome = try await manager.refresh()
 
@@ -235,7 +235,7 @@ import Testing
         let store = InMemorySessionStore(
             data: Self.encoded(Self.stored(accessToken: Self.jwt(expiresIn: -10))))
         let (manager, recorder) = Self.makeManager(stubs: [Self.invalidGrant], store: store)
-        await manager.restore()
+        try await manager.restore()
 
         let outcome = try await manager.refresh()
 
@@ -254,7 +254,7 @@ import Testing
         let session = Self.stored(accessToken: Self.jwt(expiresIn: -10))
         let store = InMemorySessionStore(data: Self.encoded(session))
         let (manager, _) = Self.makeManager(stubs: [.failing(.cannotConnectToHost)], store: store)
-        await manager.restore()
+        try await manager.restore()
 
         let outcome = try await manager.refresh()
 
@@ -279,7 +279,7 @@ import Testing
         let (manager, _) = Self.makeManager(
             stubs: [MockURLProtocol.Stub(statusCode: 503, data: Data("{}".utf8), headers: [:])],
             store: store)
-        await manager.restore()
+        try await manager.restore()
 
         let outcome = try await manager.refresh()
 
@@ -292,7 +292,7 @@ import Testing
 
     @Test func refreshWithoutASessionThrows() async throws {
         let (manager, _) = Self.makeManager()
-        await manager.restore()
+        try await manager.restore()
         await #expect(throws: SessionManagerError.notSignedIn) {
             _ = try await manager.refresh()
         }
@@ -302,7 +302,7 @@ import Testing
         let store = InMemorySessionStore(
             data: Self.encoded(Self.stored(accessToken: Self.jwt(expiresIn: 3600))))
         let (manager, recorder) = Self.makeManager(store: store)
-        await manager.restore()
+        try await manager.restore()
 
         try await manager.signOut()
 
@@ -347,7 +347,7 @@ extension SessionManagerTests {
             data: Self.encoded(Self.stored(accessToken: Self.jwt(expiresIn: -10))))
         let (manager, recorder) = Self.makeManager(
             stubs: [Self.delayed(Self.okResponse)], store: store)
-        await manager.restore()
+        try await manager.restore()
 
         let refresh = Task { try await manager.refresh() }
         try await Self.waitForRequest(recorder)
@@ -369,7 +369,7 @@ extension SessionManagerTests {
             data: Self.encoded(Self.stored(accessToken: Self.jwt(expiresIn: -10))))
         let (manager, recorder) = Self.makeManager(
             stubs: [Self.delayed(Self.okResponse)], store: store)
-        await manager.restore()
+        try await manager.restore()
         let second = try Self.secondAccount()
 
         let refresh = Task { try await manager.refresh() }
@@ -394,7 +394,7 @@ extension SessionManagerTests {
             data: Self.encoded(Self.stored(accessToken: Self.jwt(expiresIn: -10))))
         let (manager, recorder) = Self.makeManager(
             stubs: [Self.delayed(Self.invalidGrant)], store: store)
-        await manager.restore()
+        try await manager.restore()
         let second = try Self.secondAccount()
 
         let refresh = Task { try await manager.refresh() }
@@ -413,7 +413,79 @@ extension SessionManagerTests {
     }
 }
 
+extension SessionManagerTests {
+    // MARK: - Storage failures
+
+    @Test func aStoreThatCannotLoadLeavesTheStateUnknownAndRethrows() async throws {
+        let store = FlakyLoadStore(
+            data: Self.encoded(Self.stored(accessToken: Self.jwt(expiresIn: 3600))))
+        let (manager, recorder) = Self.makeManager(store: store)
+
+        await #expect(throws: StoreFailure.self) {
+            try await manager.restore()
+        }
+        #expect(await manager.state == .unknown)
+        await #expect(throws: StoreFailure.self) {
+            _ = try await manager.accessToken()
+        }
+        #expect(await manager.state == .unknown)
+        #expect(recorder.allRequests.isEmpty)
+    }
+
+    @Test func restoreWorksOnceTheStoreRecovers() async throws {
+        let session = Self.stored(accessToken: Self.jwt(expiresIn: 3600))
+        let store = FlakyLoadStore(data: Self.encoded(session))
+        let (manager, recorder) = Self.makeManager(store: store)
+        await #expect(throws: StoreFailure.self) {
+            try await manager.restore()
+        }
+
+        await store.recover()
+
+        #expect(try await manager.accessToken() == session.accessToken)
+        #expect(await manager.state == .signedIn(session))
+        #expect(recorder.allRequests.isEmpty)
+    }
+
+    @Test func aValueThatDoesNotDecodeAndCannotBeClearedRethrows() async throws {
+        let (manager, _) = Self.makeManager(store: FailingClearStore())
+        await #expect(throws: StoreFailure.self) {
+            try await manager.restore()
+        }
+        #expect(await manager.state == .unknown)
+    }
+}
+
 private struct StoreFailure: Error {}
+
+/// A store whose `load` fails until `recover()` is called.
+private actor FlakyLoadStore: SessionStore {
+    private var data: Data?
+    private var failing = true
+
+    init(data: Data?) {
+        self.data = data
+    }
+
+    func recover() {
+        failing = false
+    }
+
+    func load() async throws -> Data? {
+        if failing { throw StoreFailure() }
+        return data
+    }
+
+    func save(_ data: Data) async throws { self.data = data }
+    func clear() async throws { data = nil }
+}
+
+/// A store that holds a value that does not decode and refuses to clear it.
+private actor FailingClearStore: SessionStore {
+    func load() async throws -> Data? { Data("not json".utf8) }
+    func save(_ data: Data) async throws {}
+    func clear() async throws { throw StoreFailure() }
+}
 
 /// A store whose `save` always fails, to prove the manager publishes nothing
 /// it could not store.

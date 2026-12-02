@@ -146,21 +146,18 @@ public actor SessionManager {
     /// Load the stored session. The state becomes `.signedIn` when a session
     /// is stored and decodes, else `.signedOut`. A value that does not decode
     /// is cleared.
+    ///
+    /// Throws when the store fails to load, or fails to clear a value that
+    /// does not decode. The state is then unchanged: still `.unknown`, so the
+    /// next `accessToken()` tries again. A storage failure is not a sign-out.
     @discardableResult
-    public func restore() async -> SessionState {
-        let data: Data?
-        do {
-            data = try await store.load()
-        } catch {
-            publish(.signedOut)
-            return state
-        }
-        guard let data else {
+    public func restore() async throws -> SessionState {
+        guard let data = try await store.load() else {
             publish(.signedOut)
             return state
         }
         guard let session = try? Coding.makeDecoder().decode(SessionData.self, from: data) else {
-            try? await store.clear()
+            try await store.clear()
             publish(.signedOut)
             return state
         }
@@ -187,10 +184,11 @@ public actor SessionManager {
     /// Returns the stored token while it is valid. Otherwise refreshes first:
     /// a terminal refresh signs the user out and returns `nil`; a transient
     /// one keeps the session and throws its `WorkOSError`. Runs `restore()`
-    /// first when the state is still `.unknown`.
+    /// first when the state is still `.unknown`, and rethrows its storage
+    /// failure.
     public func accessToken() async throws -> String? {
         if case .unknown = state {
-            await restore()
+            try await restore()
         }
         guard case .signedIn(let session) = state else {
             return nil
