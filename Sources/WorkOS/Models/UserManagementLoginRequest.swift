@@ -9,20 +9,25 @@ public struct UserManagementLoginRequest: Codable, Sendable, Equatable {
     public let user: UserObject
     /// Array of [User Consent Options](https://workos.com/docs/reference/workos-connect/standalone/user-consent-options) to store with the session.
     public let userConsentOptions: [UserConsentOption]?
+    /// The ID of the organization to bind the authorization to. The user must be an active member of it, and the organization picker is not shown.
+    public let organizationId: String?
 
     public init(
         externalAuthId: String,
         user: UserObject,
-        userConsentOptions: [UserConsentOption]? = nil
+        userConsentOptions: [UserConsentOption]? = nil,
+        organizationId: String? = nil
     ) {
         self.externalAuthId = externalAuthId
         self.user = user
         self.userConsentOptions = userConsentOptions
+        self.organizationId = organizationId
     }
 
     private enum CodingKeys: String, CodingKey {
         case externalAuthId = "external_auth_id"
         case user
         case userConsentOptions = "user_consent_options"
+        case organizationId = "organization_id"
     }
 }

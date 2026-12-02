@@ -315,6 +315,86 @@ public struct Agents: Sendable {
         )
     }
 
+    /// List agent registrations
+    ///
+    /// List the agent registrations in the environment of the API key used to authenticate the request, optionally filtered by organization or user.
+    ///
+    /// - Parameter before: An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before `"obj_123"`.
+    /// - Parameter after: An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after `"obj_123"`.
+    /// - Parameter limit: Upper limit on the number of objects to return, between `1` and `100`.
+    /// - Parameter order: Order the results by the creation time. Supported values are `"asc"` (ascending), `"desc"` (descending), and `"normal"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records).
+    /// - Parameter userId: Only return registrations whose agent identity is bound to this user.
+    /// - Parameter organizationId: Only return registrations belonging to this organization.
+    /// - Parameter requestOptions: Per-request overrides (idempotency key, API key, headers, timeout).
+    public func listRegistrations(
+        before: String? = nil,
+        after: String? = nil,
+        limit: Int? = nil,
+        order: PaginationOrder? = nil,
+        userId: String? = nil,
+        organizationId: String? = nil,
+        requestOptions: RequestOptions? = nil
+    ) async throws -> Page<AgentRegistration> {
+        let path = "agents/registrations"
+        var query: [URLQueryItem] = []
+        if let before {
+            query.append(URLQueryItem(name: "before", value: before))
+        }
+        if let after {
+            query.append(URLQueryItem(name: "after", value: after))
+        }
+        if let limit {
+            query.append(URLQueryItem(name: "limit", value: "\(limit)"))
+        }
+        if let order {
+            query.append(URLQueryItem(name: "order", value: order.rawValue))
+        }
+        if let userId {
+            query.append(URLQueryItem(name: "user_id", value: userId))
+        }
+        if let organizationId {
+            query.append(URLQueryItem(name: "organization_id", value: organizationId))
+        }
+        return try await transport.request(
+            method: "GET",
+            path: path,
+            query: query,
+            body: nil,
+            options: requestOptions,
+            as: Page<AgentRegistration>.self
+        )
+    }
+
+    /// Auto-paginating variant of `listRegistrations`: fetches successive
+    /// pages as the sequence is iterated.
+    ///
+    /// - Parameter before: An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before `"obj_123"`.
+    /// - Parameter limit: Upper limit on the number of objects to return, between `1` and `100`.
+    /// - Parameter order: Order the results by the creation time. Supported values are `"asc"` (ascending), `"desc"` (descending), and `"normal"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records).
+    /// - Parameter userId: Only return registrations whose agent identity is bound to this user.
+    /// - Parameter organizationId: Only return registrations belonging to this organization.
+    /// - Parameter requestOptions: Per-request overrides (idempotency key, API key, headers, timeout).
+    public func listRegistrationsAutoPaging(
+        before: String? = nil,
+        limit: Int? = nil,
+        order: PaginationOrder? = nil,
+        userId: String? = nil,
+        organizationId: String? = nil,
+        requestOptions: RequestOptions? = nil
+    ) -> AutoPagingSequence<AgentRegistration> {
+        AutoPagingSequence { cursor in
+            try await self.listRegistrations(
+                before: before,
+                after: cursor,
+                limit: limit,
+                order: order,
+                userId: userId,
+                organizationId: organizationId,
+                requestOptions: requestOptions
+            )
+        }
+    }
+
     /// Get an agent registration
     ///
     /// Retrieve the details of an agent registration by ID. The registration is scoped to the environment of the API key used to authenticate the request.
