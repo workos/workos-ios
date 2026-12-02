@@ -67,6 +67,21 @@ let authentication = try await workos.authenticateWithCode(
 
 Store `authorization.codeVerifier` securely until the callback completes, and verify that the returned state matches `authorization.state` before exchanging the code.
 
+Refresh the session with the refresh token. Sign the user out only when the API answers `invalid_grant`. Keep the session on a network failure and try again later: the token is still valid on the server, and a retry with the same token returns the current token pair.
+
+```swift
+do {
+    let refreshed = try await workos.authenticateWithRefreshToken(
+        refreshToken: storedRefreshToken
+    )
+    // Persist refreshed.accessToken and refreshed.refreshToken.
+} catch WorkOSError.badRequest(let apiError) where apiError.code == "invalid_grant" {
+    // The refresh token is expired, revoked, or retired. Sign the user out.
+} catch WorkOSError.network {
+    // Keep the stored session and try again later.
+}
+```
+
 > [!IMPORTANT]
 > Never include a WorkOS API key in an iOS, macOS, watchOS, tvOS, or visionOS app. API keys must only be used in trusted server environments.
 

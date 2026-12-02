@@ -68,6 +68,80 @@ import Testing
         #expect(response.user.email == "marcelina.davis@example.com")
     }
 
+    @Test func authenticateWithRefreshTokenOmitsClientSecret() async throws {
+        let (publicClient, recorder) = Self.makePublicClient(stubs: [
+            MockURLProtocol.Stub(
+                statusCode: 200, data: Data(authenticateResponseJSON.utf8), headers: [:])
+        ])
+        let response = try await publicClient.authenticateWithRefreshToken(
+            refreshToken: "refresh_123")
+
+        let body = try #require(recorder.lastBody)
+        let json = try JSONSerialization.jsonObject(with: body) as? [String: Any]
+        #expect(json?["grant_type"] as? String == "refresh_token")
+        #expect(json?["client_id"] as? String == "client_public_123")
+        #expect(json?["refresh_token"] as? String == "refresh_123")
+        #expect(json?["client_secret"] == nil)
+        #expect(json?["organization_id"] == nil)
+        #expect(response.user.email == "marcelina.davis@example.com")
+    }
+
+    @Test func authenticateWithRefreshTokenSendsOrganizationIDWhenGiven() async throws {
+        let (publicClient, recorder) = Self.makePublicClient(stubs: [
+            MockURLProtocol.Stub(
+                statusCode: 200, data: Data(authenticateResponseJSON.utf8), headers: [:])
+        ])
+        _ = try await publicClient.authenticateWithRefreshToken(
+            refreshToken: "refresh_123", organizationId: "org_123")
+
+        let body = try #require(recorder.lastBody)
+        let json = try JSONSerialization.jsonObject(with: body) as? [String: Any]
+        #expect(json?["organization_id"] as? String == "org_123")
+    }
+
+    /// The documented sign-out signal: the API answers a retired or revoked
+    /// refresh token with a 400 and the OAuth error `invalid_grant`. The
+    /// transport surfaces it as `badRequest` with the code, and no retry.
+    @Test func refreshExchangeSurfacesInvalidGrantAsBadRequestWithCode() async throws {
+        let errorBody =
+            #"{"error":"invalid_grant","error_description":"Refresh token already exchanged."}"#
+        let (publicClient, recorder) = Self.makePublicClient(stubs: [
+            MockURLProtocol.Stub(statusCode: 400, data: Data(errorBody.utf8), headers: [:])
+        ])
+        do {
+            _ = try await publicClient.authenticateWithRefreshToken(refreshToken: "refresh_123")
+            Issue.record("expected a badRequest error to be thrown")
+        } catch let error as WorkOSError {
+            guard case .badRequest(let apiError) = error else {
+                Issue.record("expected WorkOSError.badRequest, got \(error)")
+                return
+            }
+            #expect(apiError.code == "invalid_grant")
+            #expect(apiError.message == "Refresh token already exchanged.")
+        }
+        #expect(recorder.allRequests.count == 1)
+    }
+
+    /// A lost response is retried with the same token. The API keeps the
+    /// previous refresh token usable until the new one is used, so the retry
+    /// gets the current pair back.
+    @Test func refreshExchangeRetriesTheSameTokenAfterALostResponse() async throws {
+        let (publicClient, recorder) = Self.makePublicClient(stubs: [
+            .failing(.networkConnectionLost),
+            MockURLProtocol.Stub(
+                statusCode: 200, data: Data(authenticateResponseJSON.utf8), headers: [:]),
+        ])
+        _ = try await publicClient.authenticateWithRefreshToken(refreshToken: "refresh_123")
+
+        #expect(recorder.allRequests.count == 2)
+        let bodies = MockURLProtocol.bodies(forHost: recorder.host)
+        #expect(bodies.count == 2)
+        for body in bodies {
+            let json = try JSONSerialization.jsonObject(with: body) as? [String: Any]
+            #expect(json?["refresh_token"] as? String == "refresh_123")
+        }
+    }
+
     @Test func ssoProfileAndTokenWithPKCEOmitsClientSecret() async throws {
         let (publicClient, recorder) = Self.makePublicClient(stubs: [
             MockURLProtocol.Stub(

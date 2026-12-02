@@ -84,4 +84,77 @@ private struct EmptyBody: Codable {}
         let request = try #require(recorder.lastRequest)
         #expect(request.value(forHTTPHeaderField: "Idempotency-Key") == "key_123")
     }
+
+    // MARK: - Transport failure classification
+
+    /// Under `MockURLProtocol` no network phase runs, so the error code
+    /// decides. A refused connect can only happen before the request goes out.
+    @Test func refusedConnectIsNotSent() async throws {
+        let (client, recorder) = makeTestClient(
+            stubs: [.failing(.cannotConnectToHost)], maxRetries: 0)
+        do {
+            _ = try await client.transport.request(
+                method: "GET", path: "things", query: [], body: nil, options: nil,
+                as: EmptyBody.self)
+            Issue.record("expected a network failure to be thrown")
+        } catch let error as WorkOSError {
+            guard case .network(let failure) = error else {
+                Issue.record("expected WorkOSError.network, got \(error)")
+                return
+            }
+            #expect(failure.outcome == .notSent)
+            #expect(failure.error.code == .cannotConnectToHost)
+        }
+        #expect(recorder.allRequests.count == 1)
+    }
+
+    /// A timeout carries the same code before and after the request goes out.
+    /// With no network phase recorded, the transport treats it as unknown.
+    @Test func timeoutWithoutMetricsIsOutcomeUnknown() async throws {
+        let (client, _) = makeTestClient(stubs: [.failing(.timedOut)], maxRetries: 0)
+        do {
+            _ = try await client.transport.request(
+                method: "POST", path: "things", query: [], body: nil, options: nil,
+                as: EmptyBody.self)
+            Issue.record("expected a network failure to be thrown")
+        } catch let error as WorkOSError {
+            guard case .network(let failure) = error else {
+                Issue.record("expected WorkOSError.network, got \(error)")
+                return
+            }
+            #expect(failure.outcome == .unknown)
+            #expect(failure.error.code == .timedOut)
+        }
+    }
+
+    /// Both outcomes keep the retry policy: the failed attempt is retried and
+    /// the next response wins.
+    @Test func networkFailureIsRetriedThenSucceeds() async throws {
+        let (client, recorder) = makeTestClient(
+            stubs: [
+                .failing(.timedOut),
+                .init(statusCode: 200, data: Data("{}".utf8), headers: [:]),
+            ],
+            maxRetries: 1)
+        _ = try await client.transport.request(
+            method: "POST", path: "things", query: [], body: nil, options: nil, as: EmptyBody.self)
+
+        #expect(recorder.allRequests.count == 2)
+    }
+
+    /// The metrics decide when URLSession recorded a network phase. The code
+    /// decides only when it did not.
+    @Test func outcomeClassificationPrefersMetricsOverErrorCode() {
+        #expect(Transport.outcome(of: URLError(.timedOut), observation: .sent) == .unknown)
+        #expect(Transport.outcome(of: URLError(.timedOut), observation: .notSent) == .notSent)
+        #expect(Transport.outcome(of: URLError(.timedOut), observation: .unobserved) == .unknown)
+        #expect(
+            Transport.outcome(of: URLError(.cannotConnectToHost), observation: .sent) == .unknown)
+        #expect(
+            Transport.outcome(of: URLError(.cannotConnectToHost), observation: .unobserved)
+                == .notSent)
+        #expect(
+            Transport.outcome(of: URLError(.networkConnectionLost), observation: .unobserved)
+                == .unknown)
+    }
 }

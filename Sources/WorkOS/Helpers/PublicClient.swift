@@ -70,11 +70,42 @@ public struct PublicClient: Sendable {
 
     /// Exchange an authorization code with a PKCE code verifier. No client
     /// secret is sent.
+    ///
+    /// A code is single use, and the API does not replay it. If the response
+    /// to a successful exchange is lost, the retry gets `invalid_grant`. Start
+    /// the sign-in again in that case.
     public func authenticateWithCode(
         code: String, codeVerifier: String, requestOptions: RequestOptions? = nil
     ) async throws -> AuthenticateResponse {
         try await client.authKitPKCECodeExchange(
             code: code, codeVerifier: codeVerifier, requestOptions: requestOptions)
+    }
+
+    /// Exchange a refresh token for new tokens. No client secret is sent.
+    ///
+    /// The API rotates refresh tokens: each exchange issues a new one. The
+    /// previous token stays usable until the new one is itself used, plus a
+    /// short grace period. So a retry that sends the same token again, after
+    /// a timeout or a lost response, gets the current token pair back. This
+    /// call keeps the transport's default retry policy: it retries a
+    /// `WorkOSError.network` failure of either `NetworkFailure.Outcome` and a
+    /// 429 or 5xx response. The API answers short-lived rotation lock
+    /// contention with a 429 and no `Retry-After`, and relies on the SDK
+    /// backoff.
+    ///
+    /// When the retries run out, keep the stored session on every
+    /// `WorkOSError.network` and try again later: the token is still valid on
+    /// the server. Sign the user out only on an `invalid_grant` error. The API
+    /// sends it as a 400, which the transport surfaces as
+    /// `WorkOSError.badRequest` with `APIError.code` equal to
+    /// `"invalid_grant"`. Match on the code, not on the case.
+    public func authenticateWithRefreshToken(
+        refreshToken: String, organizationId: String? = nil,
+        requestOptions: RequestOptions? = nil
+    ) async throws -> AuthenticateResponse {
+        try await client.authKitRefreshTokenExchange(
+            refreshToken: refreshToken, organizationId: organizationId,
+            requestOptions: requestOptions)
     }
 
     /// Build an SSO authorization URL.
