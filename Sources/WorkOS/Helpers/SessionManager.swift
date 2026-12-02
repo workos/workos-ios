@@ -105,7 +105,10 @@ public actor SessionManager {
     private let now: @Sendable () -> Date
 
     private var continuations: [UUID: AsyncStream<SessionState>.Continuation] = [:]
-    private var inFlight: Task<RefreshOutcome, Error>?
+    /// The refresh in progress, which concurrent callers share. The refresh
+    /// clears the slot itself before its result is released, so no caller can
+    /// find a finished refresh here and repeat its result.
+    private var inFlight: (id: UUID, task: Task<RefreshOutcome, Error>)?
     /// Counts every published state. A refresh compares the value it saw
     /// before its network call with the value after, and discards its result
     /// when they differ.
@@ -268,15 +271,22 @@ public actor SessionManager {
 
     private func refreshSharingInFlight() async throws -> RefreshOutcome {
         if let inFlight {
-            return try await inFlight.value
+            return try await inFlight.task.value
         }
-        let task = Task { try await self.performRefresh() }
-        inFlight = task
-        defer { inFlight = nil }
+        let id = UUID()
+        let task = Task { try await self.performRefresh(id: id) }
+        inFlight = (id, task)
         return try await task.value
     }
 
-    private func performRefresh() async throws -> RefreshOutcome {
+    private func performRefresh(id: UUID) async throws -> RefreshOutcome {
+        // Runs on the actor as the last step of this refresh, on every path,
+        // before the task's result is released to the callers that await it.
+        defer {
+            if inFlight?.id == id {
+                inFlight = nil
+            }
+        }
         guard case .signedIn(let session) = state else {
             throw SessionManagerError.notSignedIn
         }

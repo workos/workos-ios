@@ -333,11 +333,11 @@ extension SessionManagerTests {
 
     /// A second account: `authenticateResponseJSON` with its own token pair
     /// and a valid access token, so a later `accessToken()` makes no request.
-    private static func secondAccount() throws -> AuthenticateResponse {
+    private static func secondAccount(expiresIn: Int = 3600) throws -> AuthenticateResponse {
         let json =
             authenticateResponseJSON
             .replacingOccurrences(
-                of: "eyJhb.nNzb19vaWRjX2tleV9.lc5Uk4yWVk5In0", with: jwt(expiresIn: 3600)
+                of: "eyJhb.nNzb19vaWRjX2tleV9.lc5Uk4yWVk5In0", with: jwt(expiresIn: expiresIn)
             )
             .replacingOccurrences(of: "yAjhKk123NLIjdrBdGZPf8pLIDvK", with: "refresh_second")
         return try Coding.makeDecoder().decode(AuthenticateResponse.self, from: Data(json.utf8))
@@ -585,6 +585,36 @@ extension SessionManagerTests {
         collector.cancel()
         let published = await collector.value
         #expect(published == [.signedOut, .signedIn(signedIn)])
+    }
+}
+
+extension SessionManagerTests {
+    // MARK: - A superseded refresh is not repeated by its waiters
+
+    @Test func waitersOnASupersededRefreshShareOneMoreRefresh() async throws {
+        let store = InMemorySessionStore(
+            data: Self.encoded(Self.stored(accessToken: Self.jwt(expiresIn: -10))))
+        let fresh = Self.jwt(expiresIn: 3600)
+        let (manager, recorder) = Self.makeManager(
+            stubs: [
+                Self.delayed(Self.freshResponse(accessToken: fresh)),
+                Self.freshResponse(accessToken: fresh),
+            ],
+            store: store)
+        try await manager.restore()
+        let second = try Self.secondAccount(expiresIn: -10)
+
+        async let leader = manager.accessToken()
+        async let waiterOne = manager.accessToken()
+        async let waiterTwo = manager.accessToken()
+        try await Self.waitForRequest(recorder)
+        try await manager.signIn(second)
+        let tokens = try await [leader, waiterOne, waiterTwo]
+
+        #expect(tokens == [fresh, fresh, fresh])
+        #expect(recorder.allRequests.count == 2)
+        let saved = try #require(await store.load())
+        #expect(try Coding.makeDecoder().decode(SessionData.self, from: saved).accessToken == fresh)
     }
 }
 
