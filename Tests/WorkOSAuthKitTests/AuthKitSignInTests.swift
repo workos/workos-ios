@@ -177,6 +177,63 @@ import Testing
         #expect(try await sessionStore.load() != nil)
     }
 
+    @Test func aNewerSignInWinsOverAnExchangeInFlight() async throws {
+        let sessionStore = InMemorySessionStore()
+        let (client, recorder) = makePublicClient(stubs: [
+            MockURLProtocol.Stub(
+                statusCode: 200, data: Data(authenticateResponseJSON.utf8), headers: [:],
+                delay: 0.3)
+        ])
+        let sessions = SessionManager(client: client, store: sessionStore)
+        let store = InMemoryPKCEStateStore()
+        let signIn = AuthKitSignIn(
+            client: client, redirectUri: Self.redirectUri, sessions: sessions, stateStore: store)
+        _ = try await signIn.start()
+        let first = try #require(try await store.load())
+
+        let outcome = Task {
+            try await signIn.complete(callbackURL: Self.callback(state: first.state))
+        }
+        // Wait until the exchange is on the wire, then replace the attempt.
+        while recorder.allRequests.isEmpty {
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        try await signIn.cancel()
+        _ = try await signIn.start()
+        let second = try #require(try await store.load())
+        #expect(second.state != first.state)
+
+        await #expect(throws: AuthKitSignInError.superseded) {
+            _ = try await outcome.value
+        }
+        #expect(try await store.load() == second)
+        #expect(await sessions.state == .unknown)
+        #expect(try await sessionStore.load() == nil)
+    }
+
+    @Test func aStaleAttemptNeverClearsANewerRecord() async throws {
+        let (signIn, _, store) = Self.makeSignIn(stubs: [
+            MockURLProtocol.Stub(
+                statusCode: 400, data: Data(#"{"error":"invalid_grant"}"#.utf8), headers: [:],
+                delay: 0.3)
+        ])
+        _ = try await signIn.start()
+        let first = try #require(try await store.load())
+
+        let outcome = Task {
+            try await signIn.complete(callbackURL: Self.callback(state: first.state))
+        }
+        try await Task.sleep(nanoseconds: 50_000_000)
+        try await signIn.cancel()
+        _ = try await signIn.start()
+        let second = try #require(try await store.load())
+
+        await #expect(throws: WorkOSError.self) {
+            _ = try await outcome.value
+        }
+        #expect(try await store.load() == second)
+    }
+
     @Test func cancelClearsThePendingSignIn() async throws {
         let (signIn, _, store) = Self.makeSignIn()
         _ = try await signIn.start()

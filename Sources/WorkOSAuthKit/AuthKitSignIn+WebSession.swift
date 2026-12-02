@@ -4,9 +4,11 @@ import Foundation
 import WorkOS
 
 // The web authentication session needs a presentation context, which watchOS
-// and tvOS do not provide. There, `start(options:)` and `complete(callbackURL:)`
-// remain, and the app presents the URL itself.
-#if canImport(AuthenticationServices) && !os(watchOS) && !os(tvOS)
+// and tvOS do not provide, and a plain `swift build` for Mac Catalyst cannot
+// compile the AuthenticationServices module. On those platforms
+// `start(options:)` and `complete(callbackURL:)` remain, and the app presents
+// the URL itself.
+#if canImport(AuthenticationServices) && !os(watchOS) && !os(tvOS) && !targetEnvironment(macCatalyst)
     import AuthenticationServices
 
     extension AuthKitSignIn {
@@ -18,6 +20,11 @@ import WorkOS
         /// iOS, macOS, and visionOS a default provider returns the key window
         /// when none is given. On a platform with no window, the call throws
         /// `AuthKitSignInError.unavailable`.
+        ///
+        /// A new `signIn` cancels a session that is still open; that earlier
+        /// call throws `.canceled`. Cancel the task that awaits this call to
+        /// close the browser; the call then throws `.canceled` and clears its
+        /// pending sign-in.
         ///
         /// A redirect URI with a custom scheme (`myapp://callback`) is required
         /// here, since the session matches on that scheme. For an `https`
@@ -43,7 +50,7 @@ import WorkOS
             }
             let callbackURL: URL
             do {
-                callbackURL = try await WebAuthenticationRunner.run(
+                callbackURL = try await WebAuthenticationRunner.shared.run(
                     url: url, callbackScheme: scheme, ephemeral: prefersEphemeralSession,
                     presentationContext: presentationContext)
             } catch {
@@ -54,13 +61,76 @@ import WorkOS
         }
     }
 
-    /// Runs one `ASWebAuthenticationSession` on the main actor and keeps it
-    /// alive until it completes.
+    /// The part of `ASWebAuthenticationSession` the runner uses, so tests can
+    /// drive a fake.
     @MainActor
-    private enum WebAuthenticationRunner {
-        private static var active: ASWebAuthenticationSession?
+    protocol WebAuthenticationSessionHandle: AnyObject {
+        func start() -> Bool
+        func cancel()
+    }
 
-        static func run(
+    extension ASWebAuthenticationSession: WebAuthenticationSessionHandle {}
+
+    /// Resumes a continuation at most once. The session's completion handler,
+    /// a cancel from a newer session, and a task cancellation can each try.
+    final class ResumeOnce<Value: Sendable>: @unchecked Sendable {
+        private let lock = NSLock()
+        private var continuation: CheckedContinuation<Value, any Error>?
+
+        init(_ continuation: CheckedContinuation<Value, any Error>) {
+            self.continuation = continuation
+        }
+
+        /// Resume with the value or error; `false` when already resumed.
+        @discardableResult
+        func resume(with result: Result<Value, any Error>) -> Bool {
+            lock.lock()
+            let taken = continuation
+            continuation = nil
+            lock.unlock()
+            guard let taken else {
+                return false
+            }
+            taken.resume(with: result)
+            return true
+        }
+    }
+
+    /// Runs web authentication sessions on the main actor, one at a time.
+    ///
+    /// Each session stays retained until its own completion handler runs. A
+    /// new run cancels the session that is still open first, so that earlier
+    /// caller throws `.canceled` exactly once. A completion clears the active
+    /// slot only while it still holds that session.
+    @MainActor
+    final class WebAuthenticationRunner {
+        typealias Completion = @Sendable (URL?, (any Error)?) -> Void
+        typealias MakeSession =
+            @MainActor (URL, String, Bool, @escaping Completion) ->
+            any WebAuthenticationSessionHandle
+
+        static let shared = WebAuthenticationRunner()
+
+        private let makeSession: MakeSession
+        private var active: (any WebAuthenticationSessionHandle)?
+        private var activeResume: ResumeOnce<URL>?
+
+        init(makeSession: @escaping MakeSession = WebAuthenticationRunner.systemSession) {
+            self.makeSession = makeSession
+        }
+
+        /// The system session, with the presentation context resolved.
+        static func systemSession(
+            url: URL, callbackScheme: String, ephemeral: Bool, completion: @escaping Completion
+        ) -> any WebAuthenticationSessionHandle {
+            let session = ASWebAuthenticationSession(url: url, callbackURLScheme: callbackScheme) {
+                completion($0, $1)
+            }
+            session.prefersEphemeralWebBrowserSession = ephemeral
+            return session
+        }
+
+        func run(
             url: URL,
             callbackScheme: String,
             ephemeral: Bool,
@@ -70,28 +140,75 @@ import WorkOS
             guard let provider else {
                 throw AuthKitSignInError.unavailable
             }
-            return try await withCheckedThrowingContinuation { continuation in
-                let session = ASWebAuthenticationSession(
-                    url: url, callbackURLScheme: callbackScheme
-                ) {
-                    callbackURL, error in
-                    Task { @MainActor in
-                        active = nil
+            return try await run(url: url, callbackScheme: callbackScheme, ephemeral: ephemeral) {
+                session in
+                (session as? ASWebAuthenticationSession)?.presentationContextProvider = provider
+            }
+        }
+
+        /// Start a session and wait for its callback. `configure` runs on the
+        /// new session before it starts.
+        func run(
+            url: URL,
+            callbackScheme: String,
+            ephemeral: Bool,
+            configure: @MainActor (any WebAuthenticationSessionHandle) -> Void = { _ in }
+        ) async throws -> URL {
+            // A session still open belongs to an earlier call: close it, so that
+            // call throws `.canceled`, before this one starts.
+            if let earlier = active, let earlierResume = activeResume {
+                active = nil
+                activeResume = nil
+                earlier.cancel()
+                earlierResume.resume(with: .failure(AuthKitSignInError.canceled))
+            }
+            let box = SessionBox()
+            return try await withTaskCancellationHandler {
+                try await withCheckedThrowingContinuation { continuation in
+                    let resume = ResumeOnce(continuation)
+                    let session = makeSession(url, callbackScheme, ephemeral) {
+                        callbackURL, error in
+                        Task { @MainActor in
+                            self.release(box.session)
+                            if let callbackURL {
+                                resume.resume(with: .success(callbackURL))
+                            } else {
+                                resume.resume(with: .failure(Self.mapped(error)))
+                            }
+                        }
                     }
-                    if let callbackURL {
-                        continuation.resume(returning: callbackURL)
+                    box.session = session
+                    box.resume = resume
+                    configure(session)
+                    active = session
+                    activeResume = resume
+                    if !session.start() {
+                        release(session)
+                        resume.resume(with: .failure(AuthKitSignInError.unavailable))
+                    }
+                }
+            } onCancel: {
+                Task { @MainActor in
+                    guard let session = box.session, let resume = box.resume else {
                         return
                     }
-                    continuation.resume(throwing: Self.mapped(error))
-                }
-                session.prefersEphemeralWebBrowserSession = ephemeral
-                session.presentationContextProvider = provider
-                active = session
-                if !session.start() {
-                    active = nil
-                    continuation.resume(throwing: AuthKitSignInError.unavailable)
+                    self.release(session)
+                    session.cancel()
+                    resume.resume(with: .failure(AuthKitSignInError.canceled))
                 }
             }
+        }
+
+        /// Whether a session is open. For tests.
+        var isActive: Bool { active != nil }
+
+        /// Clear the active slot only while it still holds this session.
+        private func release(_ session: (any WebAuthenticationSessionHandle)?) {
+            guard let session, let current = active, current === session else {
+                return
+            }
+            active = nil
+            activeResume = nil
         }
 
         private static func mapped(_ error: (any Error)?) -> any Error {
@@ -112,7 +229,15 @@ import WorkOS
         }
     }
 
-    #if canImport(UIKit) && !os(watchOS)
+    /// Carries the session and its resume into the cancellation handler, which
+    /// is created before the session exists.
+    @MainActor
+    private final class SessionBox {
+        var session: (any WebAuthenticationSessionHandle)?
+        var resume: ResumeOnce<URL>?
+    }
+
+    #if canImport(UIKit)
         import UIKit
 
         /// The key window of the foreground scene, for apps that pass no provider.

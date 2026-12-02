@@ -91,7 +91,10 @@ Store the returned access token and refresh token in the Keychain, replacing the
 `SessionManager` keeps the tokens between launches and refreshes the access token before it expires. You supply the storage through `SessionStore`, for example a Keychain item. `InMemorySessionStore` ships for tests.
 
 ```swift
-let sessions = SessionManager(client: workos, store: KeychainSessionStore())
+import WorkOSAuthKit  // KeychainSessionStore
+
+let sessions = SessionManager(
+    client: workos, store: KeychainSessionStore(account: "client_..."))
 
 // At launch.
 let state = try await sessions.restore()

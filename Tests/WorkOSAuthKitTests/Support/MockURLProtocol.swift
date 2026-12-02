@@ -10,6 +10,9 @@ final class MockURLProtocol: URLProtocol {
         let statusCode: Int
         let data: Data
         let headers: [String: String]
+        /// When set, the response is delivered after this many seconds, so a
+        /// test can act while the request is in flight.
+        var delay: TimeInterval? = nil
     }
 
     private static let lock = NSLock()
@@ -43,6 +46,16 @@ final class MockURLProtocol: URLProtocol {
     override func startLoading() {
         let host = request.url?.host ?? ""
         let stub = MockURLProtocol.consume(host: host, request: request)
+        if let delay = stub.delay {
+            DispatchQueue.global().asyncAfter(deadline: .now() + delay) { [self] in
+                deliver(stub)
+            }
+            return
+        }
+        deliver(stub)
+    }
+
+    private func deliver(_ stub: Stub) {
         let response = HTTPURLResponse(
             url: request.url ?? URL(string: "https://example.test")!,
             statusCode: stub.statusCode,

@@ -14,6 +14,10 @@ public enum AuthKitSignInError: Error, Sendable, Equatable {
     case denied(error: String, description: String?)
     /// `complete` was called with no pending sign-in in the store.
     case noPendingSignIn
+    /// Another sign-in started, or this one was canceled, while the code
+    /// exchange ran. Its result was discarded: nothing was signed in and the
+    /// newer pending sign-in was left in place.
+    case superseded
     /// The redirect carried neither a code nor an error.
     case invalidCallback
     /// This platform cannot present a web authentication session, or no

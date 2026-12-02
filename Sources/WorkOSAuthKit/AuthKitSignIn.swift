@@ -25,8 +25,9 @@ import WorkOS
 ///
 /// The actor itself is not tied to the main thread. The web authentication
 /// session is created and started on the main actor, as the system requires.
-/// `signIn` exists on iOS, macOS, and visionOS. On watchOS and tvOS, present
-/// the URL from `start(options:)` yourself and call `complete(callbackURL:)`.
+/// `signIn` exists on iOS, macOS, and visionOS. On watchOS, tvOS, and Mac
+/// Catalyst, present the URL from `start(options:)` yourself and call
+/// `complete(callbackURL:)`.
 public actor AuthKitSignIn {
     private let client: PublicClient
     private let redirectUri: String
@@ -102,6 +103,11 @@ public actor AuthKitSignIn {
     /// `.invalidCallback` for a URL with neither code nor error, and the
     /// `WorkOSError` of a failed exchange. The pending sign-in is cleared on
     /// each of these paths.
+    ///
+    /// The attempt owns the pending sign-in it loaded. If another `start` or a
+    /// `cancel` replaced or removed that record while the exchange ran, the
+    /// result is discarded, nothing is signed in, the newer record stays, and
+    /// the call throws `.superseded`.
     public func complete(callbackURL: URL) async throws -> AuthenticateResponse {
         guard let pending = try await stateStore.load() else {
             throw AuthKitSignInError.noPendingSignIn
@@ -110,31 +116,47 @@ public actor AuthKitSignIn {
         do {
             callback = try RedirectCallback.parse(callbackURL)
         } catch {
-            try await stateStore.clear()
+            try await clearIfOwned(by: pending)
             throw error
         }
         switch callback {
         case .denied(let error, let description):
-            try await stateStore.clear()
+            try await clearIfOwned(by: pending)
             throw AuthKitSignInError.denied(error: error, description: description)
         case .code(let code, let state):
             guard state == pending.state else {
-                try await stateStore.clear()
+                try await clearIfOwned(by: pending)
                 throw AuthKitSignInError.stateMismatch
             }
             let response: AuthenticateResponse
             do {
                 response = try await client.authenticateWithCode(
                     code: code, codeVerifier: pending.codeVerifier)
-                if let sessions {
-                    try await sessions.signIn(response)
-                }
             } catch {
-                try await stateStore.clear()
+                try await clearIfOwned(by: pending)
                 throw error
             }
-            try await stateStore.clear()
+            guard try await owns(pending) else {
+                throw AuthKitSignInError.superseded
+            }
+            if let sessions {
+                try await sessions.signIn(response)
+            }
+            try await clearIfOwned(by: pending)
             return response
+        }
+    }
+
+    /// Whether the store still holds this attempt's record.
+    private func owns(_ pending: PendingSignIn) async throws -> Bool {
+        try await stateStore.load()?.state == pending.state
+    }
+
+    /// Clear the store only while it still holds this attempt's record, so a
+    /// stale attempt never removes a newer one.
+    private func clearIfOwned(by pending: PendingSignIn) async throws {
+        if try await owns(pending) {
+            try await stateStore.clear()
         }
     }
 
