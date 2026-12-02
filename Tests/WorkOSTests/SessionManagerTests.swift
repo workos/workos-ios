@@ -312,6 +312,107 @@ import Testing
     }
 }
 
+extension SessionManagerTests {
+    // MARK: - A refresh that lands after the session changed
+
+    /// Wait until the mock has recorded the in-flight request, so the test
+    /// acts while the refresh is at its network await.
+    private static func waitForRequest(_ recorder: RequestRecorder) async throws {
+        for _ in 0..<200 where recorder.allRequests.isEmpty {
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        #expect(recorder.allRequests.count == 1, "the refresh request did not start")
+    }
+
+    /// A second account: `authenticateResponseJSON` with its own token pair
+    /// and a valid access token, so a later `accessToken()` makes no request.
+    private static func secondAccount() throws -> AuthenticateResponse {
+        let json =
+            authenticateResponseJSON
+            .replacingOccurrences(
+                of: "eyJhb.nNzb19vaWRjX2tleV9.lc5Uk4yWVk5In0", with: jwt(expiresIn: 3600)
+            )
+            .replacingOccurrences(of: "yAjhKk123NLIjdrBdGZPf8pLIDvK", with: "refresh_second")
+        return try Coding.makeDecoder().decode(AuthenticateResponse.self, from: Data(json.utf8))
+    }
+
+    private static func delayed(_ stub: MockURLProtocol.Stub) -> MockURLProtocol.Stub {
+        var held = stub
+        held.delay = 0.3
+        return held
+    }
+
+    @Test func aSignOutDuringARefreshWins() async throws {
+        let store = InMemorySessionStore(
+            data: Self.encoded(Self.stored(accessToken: Self.jwt(expiresIn: -10))))
+        let (manager, recorder) = Self.makeManager(
+            stubs: [Self.delayed(Self.okResponse)], store: store)
+        await manager.restore()
+
+        let refresh = Task { try await manager.refresh() }
+        try await Self.waitForRequest(recorder)
+        try await manager.signOut()
+        let outcome = try await refresh.value
+
+        guard case .superseded = outcome else {
+            Issue.record("expected .superseded, got \(outcome)")
+            return
+        }
+        #expect(await manager.state == .signedOut)
+        #expect(try await store.load() == nil)
+        #expect(try await manager.accessToken() == nil)
+        #expect(recorder.allRequests.count == 1)
+    }
+
+    @Test func aNewSignInDuringARefreshWins() async throws {
+        let store = InMemorySessionStore(
+            data: Self.encoded(Self.stored(accessToken: Self.jwt(expiresIn: -10))))
+        let (manager, recorder) = Self.makeManager(
+            stubs: [Self.delayed(Self.okResponse)], store: store)
+        await manager.restore()
+        let second = try Self.secondAccount()
+
+        let refresh = Task { try await manager.refresh() }
+        try await Self.waitForRequest(recorder)
+        let signedIn = try await manager.signIn(second)
+        let outcome = try await refresh.value
+
+        guard case .superseded = outcome else {
+            Issue.record("expected .superseded, got \(outcome)")
+            return
+        }
+        #expect(signedIn.refreshToken == "refresh_second")
+        #expect(await manager.state == .signedIn(signedIn))
+        let saved = try #require(await store.load())
+        #expect(try Coding.makeDecoder().decode(SessionData.self, from: saved) == signedIn)
+        #expect(try await manager.accessToken() == signedIn.accessToken)
+        #expect(recorder.allRequests.count == 1)
+    }
+
+    @Test func anInvalidGrantAfterANewSignInDoesNotClearTheNewSession() async throws {
+        let store = InMemorySessionStore(
+            data: Self.encoded(Self.stored(accessToken: Self.jwt(expiresIn: -10))))
+        let (manager, recorder) = Self.makeManager(
+            stubs: [Self.delayed(Self.invalidGrant)], store: store)
+        await manager.restore()
+        let second = try Self.secondAccount()
+
+        let refresh = Task { try await manager.refresh() }
+        try await Self.waitForRequest(recorder)
+        let signedIn = try await manager.signIn(second)
+        let outcome = try await refresh.value
+
+        guard case .superseded = outcome else {
+            Issue.record("expected .superseded, got \(outcome)")
+            return
+        }
+        #expect(await manager.state == .signedIn(signedIn))
+        let saved = try #require(await store.load())
+        #expect(try Coding.makeDecoder().decode(SessionData.self, from: saved) == signedIn)
+        #expect(recorder.allRequests.count == 1)
+    }
+}
+
 private struct StoreFailure: Error {}
 
 /// A store whose `save` always fails, to prove the manager publishes nothing

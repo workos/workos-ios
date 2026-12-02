@@ -61,6 +61,9 @@ public enum RefreshOutcome: Sendable {
     /// The API answered `invalid_grant`: the refresh token is expired,
     /// revoked, or retired. The manager cleared the store.
     case signedOut(cause: WorkOSError)
+    /// The session changed while the refresh ran: a sign-out or a new
+    /// sign-in. The result was discarded, and the current state stands.
+    case superseded
 }
 
 /// A failure of the manager itself, as opposed to one of the API.
@@ -80,6 +83,9 @@ public enum SessionManagerError: Error, Sendable, Equatable {
 ///   error, or a rate limit keeps the stored session, and the call throws
 ///   that `WorkOSError` so the app can try again later.
 /// - The store is written before a new state is published, on every path.
+/// - A refresh whose result arrives after a sign-out or a new sign-in is
+///   discarded, so it can neither revive the old session nor clear the new
+///   one.
 ///
 /// A refresh sends the stored refresh token. The API keeps the previous
 /// refresh token usable until the new one is used, so a retry with the same
@@ -96,6 +102,10 @@ public actor SessionManager {
 
     private var continuations: [UUID: AsyncStream<SessionState>.Continuation] = [:]
     private var inFlight: Task<RefreshOutcome, Error>?
+    /// Counts every published state. A refresh compares the value it saw
+    /// before its network call with the value after, and discards its result
+    /// when they differ.
+    private var generation = 0
 
     /// The current state. `.unknown` until `restore()` runs.
     public private(set) var state: SessionState = .unknown
@@ -195,6 +205,11 @@ public actor SessionManager {
             throw cause
         case .signedOut:
             return nil
+        case .superseded:
+            if case .signedIn(let current) = state {
+                return current.accessToken
+            }
+            return nil
         }
     }
 
@@ -230,11 +245,18 @@ public actor SessionManager {
             throw SessionManagerError.notSignedIn
         }
         let claims = try? Session.parseJWTPayload(session.accessToken)
+        // The actor is free while the network call runs. A sign-out or a new
+        // sign-in that lands in that window publishes a new generation, and
+        // the result below must then be dropped.
+        let startedAt = generation
         do {
             let response = try await client.authenticateWithRefreshToken(
                 refreshToken: session.refreshToken,
                 organizationId: claims?.organizationId
             )
+            guard generation == startedAt else {
+                return .superseded
+            }
             let refreshed = SessionData(
                 accessToken: response.accessToken,
                 refreshToken: response.refreshToken,
@@ -244,6 +266,9 @@ public actor SessionManager {
             try await persist(refreshed)
             return .refreshed(refreshed)
         } catch let error as WorkOSError {
+            guard generation == startedAt else {
+                return .superseded
+            }
             // Match on the code, not on the case: the API sends `invalid_grant`
             // as a 400 today, and the rule must survive a status change.
             if error.apiError?.code == "invalid_grant" {
@@ -269,6 +294,7 @@ public actor SessionManager {
     }
 
     private func publish(_ next: SessionState) {
+        generation += 1
         state = next
         for continuation in continuations.values {
             continuation.yield(next)
