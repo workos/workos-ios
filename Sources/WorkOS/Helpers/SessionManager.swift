@@ -70,6 +70,9 @@ public enum RefreshOutcome: Sendable {
 public enum SessionManagerError: Error, Sendable, Equatable {
     /// `refresh()` was called with no stored session.
     case notSignedIn
+    /// The session changed repeatedly while a token was requested, and the
+    /// token in hand is expired. Try again.
+    case sessionChanged
 }
 
 /// Keeps a public client's session between launches and refreshes its
@@ -85,7 +88,8 @@ public enum SessionManagerError: Error, Sendable, Equatable {
 /// - The store is written before a new state is published, on every path.
 /// - A refresh whose result arrives after a sign-out or a new sign-in is
 ///   discarded, so it can neither revive the old session nor clear the new
-///   one.
+///   one. Every state change runs under one lock across its store write, so
+///   a change cannot slip in between the check and the write.
 ///
 /// A refresh sends the stored refresh token. The API keeps the previous
 /// refresh token usable until the new one is used, so a retry with the same
@@ -106,6 +110,12 @@ public actor SessionManager {
     /// before its network call with the value after, and discards its result
     /// when they differ.
     private var generation = 0
+    /// The actor is reentrant at every `await`. This lock serializes each
+    /// state change across its store write, so `signOut()` cannot run between
+    /// a refresh's generation check and its `store.save`. Network calls and
+    /// `store.load()` run outside it.
+    private var stateLocked = false
+    private var stateWaiters: [CheckedContinuation<Void, Never>] = []
 
     /// The current state. `.unknown` until `restore()` runs.
     public private(set) var state: SessionState = .unknown
@@ -158,6 +168,8 @@ public actor SessionManager {
     public func restore() async throws -> SessionState {
         let startedAt = generation
         let loaded = try await store.load()
+        await lockState()
+        defer { unlockState() }
         guard generation == startedAt else {
             return state
         }
@@ -167,9 +179,6 @@ public actor SessionManager {
         }
         guard let session = try? Coding.makeDecoder().decode(SessionData.self, from: data) else {
             try await store.clear()
-            guard generation == startedAt else {
-                return state
-            }
             publish(.signedOut)
             return state
         }
@@ -187,6 +196,8 @@ public actor SessionManager {
             user: response.user,
             impersonator: response.impersonator
         )
+        await lockState()
+        defer { unlockState() }
         try await persist(session)
         return session
     }
@@ -202,8 +213,9 @@ public actor SessionManager {
     /// Never returns a token it has not checked. When the session changes
     /// while a refresh runs (`.superseded`), it starts over once: signed out
     /// gives `nil`, a valid token is returned, an expired one is refreshed
-    /// again. After two superseded attempts it returns the current token as a
-    /// last resort rather than loop.
+    /// again. After two superseded attempts it returns the current token if
+    /// that one is still valid, and otherwise throws
+    /// `SessionManagerError.sessionChanged` rather than loop.
     public func accessToken() async throws -> String? {
         for _ in 0..<2 {
             if case .unknown = state {
@@ -226,10 +238,13 @@ public actor SessionManager {
                 continue
             }
         }
-        if case .signedIn(let current) = state {
+        guard case .signedIn(let current) = state else {
+            return nil
+        }
+        if !isExpired(current.accessToken) {
             return current.accessToken
         }
-        return nil
+        throw SessionManagerError.sessionChanged
     }
 
     /// Exchange the stored refresh token for a new token pair now, whether or
@@ -243,6 +258,8 @@ public actor SessionManager {
     /// Clear the stored session. No API call: a public client has no session
     /// to revoke, and the logout redirect is a browser flow.
     public func signOut() async throws {
+        await lockState()
+        defer { unlockState() }
         try await store.clear()
         publish(.signedOut)
     }
@@ -268,23 +285,15 @@ public actor SessionManager {
         // sign-in that lands in that window publishes a new generation, and
         // the result below must then be dropped.
         let startedAt = generation
+        let response: AuthenticateResponse
         do {
-            let response = try await client.authenticateWithRefreshToken(
+            response = try await client.authenticateWithRefreshToken(
                 refreshToken: session.refreshToken,
                 organizationId: claims?.organizationId
             )
-            guard generation == startedAt else {
-                return .superseded
-            }
-            let refreshed = SessionData(
-                accessToken: response.accessToken,
-                refreshToken: response.refreshToken,
-                user: response.user,
-                impersonator: response.impersonator
-            )
-            try await persist(refreshed)
-            return .refreshed(refreshed)
         } catch let error as WorkOSError {
+            await lockState()
+            defer { unlockState() }
             guard generation == startedAt else {
                 return .superseded
             }
@@ -296,6 +305,40 @@ public actor SessionManager {
                 return .signedOut(cause: error)
             }
             return .kept(session, cause: error)
+        }
+        await lockState()
+        defer { unlockState() }
+        guard generation == startedAt else {
+            return .superseded
+        }
+        let refreshed = SessionData(
+            accessToken: response.accessToken,
+            refreshToken: response.refreshToken,
+            user: response.user,
+            impersonator: response.impersonator
+        )
+        try await persist(refreshed)
+        return .refreshed(refreshed)
+    }
+
+    /// Take the state lock. Returns at once when it is free; otherwise waits
+    /// until the holder hands it over.
+    private func lockState() async {
+        if !stateLocked {
+            stateLocked = true
+            return
+        }
+        await withCheckedContinuation { continuation in
+            stateWaiters.append(continuation)
+        }
+    }
+
+    /// Release the state lock: hand it to the first waiter, or free it.
+    private func unlockState() {
+        if stateWaiters.isEmpty {
+            stateLocked = false
+        } else {
+            stateWaiters.removeFirst().resume()
         }
     }
 

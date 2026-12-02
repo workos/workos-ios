@@ -507,7 +507,115 @@ extension SessionManagerTests {
     }
 }
 
+extension SessionManagerTests {
+    // MARK: - A sign-out or sign-in that lands during a store write
+
+    /// Collect every state the manager publishes until the task is cancelled.
+    private static func collectUpdates(of manager: SessionManager) async -> Task<
+        [SessionState], Never
+    > {
+        let updates = await manager.updates
+        return Task {
+            var seen: [SessionState] = []
+            for await state in updates {
+                seen.append(state)
+            }
+            return seen
+        }
+    }
+
+    @Test func aSignOutDuringTheRefreshSaveIsAppliedAfterIt() async throws {
+        let store = SlowWriteStore(
+            data: Self.encoded(Self.stored(accessToken: Self.jwt(expiresIn: -10))))
+        let fresh = Self.jwt(expiresIn: 3600)
+        let (manager, recorder) = Self.makeManager(
+            stubs: [Self.freshResponse(accessToken: fresh)], store: store)
+        try await manager.restore()
+        let collector = await Self.collectUpdates(of: manager)
+
+        let refresh = Task { try await manager.refresh() }
+        for _ in 0..<200 where await store.saves == 0 {
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        #expect(await store.saves == 1, "the refresh did not start its save")
+        try await manager.signOut()
+        let outcome = try await refresh.value
+
+        guard case .refreshed(let refreshed) = outcome else {
+            Issue.record("expected .refreshed, got \(outcome)")
+            return
+        }
+        #expect(refreshed.accessToken == fresh)
+        #expect(await manager.state == .signedOut)
+        #expect(try await store.load() == nil)
+        #expect(try await manager.accessToken() == nil)
+        #expect(recorder.allRequests.count == 1)
+        try await Task.sleep(nanoseconds: 50_000_000)
+        collector.cancel()
+        let published = await collector.value
+        #expect(published == [.signedIn(refreshed), .signedOut])
+    }
+
+    @Test func aSignInDuringAnInvalidGrantClearIsAppliedAfterIt() async throws {
+        let store = SlowWriteStore(
+            data: Self.encoded(Self.stored(accessToken: Self.jwt(expiresIn: -10))))
+        let (manager, recorder) = Self.makeManager(stubs: [Self.invalidGrant], store: store)
+        try await manager.restore()
+        let second = try Self.secondAccount()
+        let collector = await Self.collectUpdates(of: manager)
+
+        let refresh = Task { try await manager.refresh() }
+        for _ in 0..<200 where await store.clears == 0 {
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        #expect(await store.clears == 1, "the refresh did not start its clear")
+        let signedIn = try await manager.signIn(second)
+        let outcome = try await refresh.value
+
+        guard case .signedOut = outcome else {
+            Issue.record("expected .signedOut, got \(outcome)")
+            return
+        }
+        #expect(await manager.state == .signedIn(signedIn))
+        let saved = try #require(await store.load())
+        #expect(try Coding.makeDecoder().decode(SessionData.self, from: saved) == signedIn)
+        #expect(try await manager.accessToken() == signedIn.accessToken)
+        #expect(recorder.allRequests.count == 1)
+        try await Task.sleep(nanoseconds: 50_000_000)
+        collector.cancel()
+        let published = await collector.value
+        #expect(published == [.signedOut, .signedIn(signedIn)])
+    }
+}
+
 private struct StoreFailure: Error {}
+
+/// A store whose `save` and `clear` take 100 ms, so a test can act while a
+/// state change is writing. `saves` and `clears` count the writes that
+/// started.
+private actor SlowWriteStore: SessionStore {
+    private var data: Data?
+    private(set) var saves = 0
+    private(set) var clears = 0
+
+    init(data: Data?) {
+        self.data = data
+    }
+
+    func load() async throws -> Data? { data }
+
+    func save(_ data: Data) async throws {
+        saves += 1
+        try await Task.sleep(nanoseconds: 100_000_000)
+        self.data = data
+    }
+
+    func clear() async throws {
+        clears += 1
+        try await Task.sleep(nanoseconds: 100_000_000)
+        data = nil
+    }
+}
 
 /// A store whose `load` takes 100 ms, so a test can act while a restore is
 /// waiting on it. `loads` counts the loads that started.
