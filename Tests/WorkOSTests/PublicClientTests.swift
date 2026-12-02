@@ -68,40 +68,52 @@ import Testing
         #expect(response.user.email == "marcelina.davis@example.com")
     }
 
-    @Test func authenticateWithRefreshTokenOmitsClientSecret() async throws {
+    @Test(arguments: [nil, "org_123"] as [String?])
+    func authenticateWithRefreshTokenOmitsClientSecret(organizationId: String?) async throws {
         let (publicClient, recorder) = Self.makePublicClient(stubs: [
             MockURLProtocol.Stub(
                 statusCode: 200, data: Data(authenticateResponseJSON.utf8), headers: [:])
         ])
         let response = try await publicClient.authenticateWithRefreshToken(
-            refreshToken: "refresh_123")
+            refreshToken: "rt_123", organizationId: organizationId)
 
+        let request = try #require(recorder.lastRequest)
+        #expect(request.httpMethod == "POST")
+        #expect(request.url?.path == "/user_management/authenticate")
         let body = try #require(recorder.lastBody)
         let json = try JSONSerialization.jsonObject(with: body) as? [String: Any]
         #expect(json?["grant_type"] as? String == "refresh_token")
         #expect(json?["client_id"] as? String == "client_public_123")
-        #expect(json?["refresh_token"] as? String == "refresh_123")
+        #expect(json?["refresh_token"] as? String == "rt_123")
+        #expect(json?["organization_id"] as? String == organizationId)
         #expect(json?["client_secret"] == nil)
-        #expect(json?["organization_id"] == nil)
-        #expect(response.user.email == "marcelina.davis@example.com")
+        #expect(response.accessToken == "eyJhb.nNzb19vaWRjX2tleV9.lc5Uk4yWVk5In0")
+        #expect(response.refreshToken == "yAjhKk123NLIjdrBdGZPf8pLIDvK")
     }
 
-    @Test func authenticateWithRefreshTokenSendsOrganizationIDWhenGiven() async throws {
-        let (publicClient, recorder) = Self.makePublicClient(stubs: [
-            MockURLProtocol.Stub(
-                statusCode: 200, data: Data(authenticateResponseJSON.utf8), headers: [:])
-        ])
-        _ = try await publicClient.authenticateWithRefreshToken(
-            refreshToken: "refresh_123", organizationId: "org_123")
-
-        let body = try #require(recorder.lastBody)
-        let json = try JSONSerialization.jsonObject(with: body) as? [String: Any]
-        #expect(json?["organization_id"] as? String == "org_123")
+    @Test func authenticateWithRefreshTokenThrowsWithoutClientID() async {
+        let (client, recorder) = makeHelperTestClient(clientID: nil, apiKey: "", stubs: [])
+        let publicClient = PublicClient(client: client)
+        await #expect(throws: HelperError.missingClientID) {
+            _ = try await publicClient.authenticateWithRefreshToken(refreshToken: "rt_123")
+        }
+        #expect(recorder.allRequests.isEmpty)
     }
 
-    /// The documented sign-out signal: the API answers a retired or revoked
-    /// refresh token with a 400 and the OAuth error `invalid_grant`. The
-    /// transport surfaces it as `badRequest` with the code, and no retry.
+    @Test func authenticateWithRefreshTokenPropagatesInvalidGrant() async {
+        let (client, _) = makeHelperTestClient(
+            apiKey: "", statusCode: 400,
+            responding: #"{"error":"invalid_grant","error_description":"Refresh token revoked"}"#)
+        let publicClient = PublicClient(client: client)
+        await #expect {
+            _ = try await publicClient.authenticateWithRefreshToken(refreshToken: "rt_revoked")
+        } throws: { error in
+            (error as? WorkOSError)?.helperErrorCode == "invalid_grant"
+        }
+    }
+
+    /// The documented sign-out signal on the public API: the transport maps the
+    /// OAuth `error` field to `APIError.code`, so an app needs no raw body.
     @Test func refreshExchangeSurfacesInvalidGrantAsBadRequestWithCode() async throws {
         let errorBody =
             #"{"error":"invalid_grant","error_description":"Refresh token already exchanged."}"#

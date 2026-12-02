@@ -190,7 +190,7 @@ public struct AuditLogs: Sendable {
 
     /// Create Schema
     ///
-    /// Creates a new Audit Log schema used to validate the payload of incoming Audit Log Events. If the `action` does not exist, it will also be created.
+    /// Creates an Audit Log schema used to validate incoming Audit Log events, or returns the latest version if the submitted schema matches it. If the schema differs from the latest version, creates and returns a new version. If the action does not exist, creates the action and its first schema version.
     ///
     /// - Parameter actionName: The name of the Audit Log action.
     /// - Parameter actor: The metadata schema for the actor.
@@ -227,8 +227,6 @@ public struct AuditLogs: Sendable {
     ///
     /// To achieve idempotency, you can add `Idempotency-Key` request header to a Create Event request with a unique string as the value. Each subsequent request matching this unique string will return the same response. We suggest using [v4 UUIDs](https://en.wikipedia.org/wiki/Universally_unique_identifier) for idempotency keys to avoid collisions.
     ///
-    /// Idempotency keys expire after 24 hours. The API will generate a new response if you submit a request with an expired key.
-    ///
     /// - Parameter organizationId: The unique ID of the Organization.
     /// - Parameter event: The audit log event to create.
     /// - Parameter requestOptions: Per-request overrides (idempotency key, API key, headers, timeout).
@@ -256,8 +254,8 @@ public struct AuditLogs: Sendable {
     /// Create an Audit Log Export. Exports are scoped to a single organization within a specified date range.
     ///
     /// - Parameter organizationId: The unique ID of the Organization.
-    /// - Parameter rangeStart: ISO-8601 value for start of the export range.
-    /// - Parameter rangeEnd: ISO-8601 value for end of the export range.
+    /// - Parameter rangeStart: ISO-8601 value for start of the export range. The range must span no more than 31 days.
+    /// - Parameter rangeEnd: ISO-8601 value for end of the export range. Must be no more than 31 days after the start.
     /// - Parameter actions: List of actions to filter against.
     /// - Parameter actors: Deprecated. Use `actor_names` instead.
     /// - Parameter actorNames: List of actor names to filter against.

@@ -40,10 +40,13 @@ public enum UpdateWebhookEndpointEvents: RawRepresentable, Codable, Sendable, Ha
     case apiKeyCreated
     case apiKeyRevoked
     case apiKeyUpdated
+    case applicationTokenExchangeFailed
+    case applicationTokenExchangeSucceeded
     case connectionActivated
     case connectionDeactivated
     case connectionSAMLCertificateRenewalRequired
     case connectionSAMLCertificateRenewed
+    case connectionSAMLCertificateReplaced
     case connectionDeleted
     case dsyncActivated
     case dsyncDeleted
@@ -65,10 +68,21 @@ public enum UpdateWebhookEndpointEvents: RawRepresentable, Codable, Sendable, Ha
     case flagDeleted
     case flagUpdated
     case flagRuleUpdated
+    case featureFlagsFlagCreated
+    case featureFlagsFlagUpdated
+    case featureFlagsFlagDeleted
+    case featureFlagsFlagRuleCreated
+    case featureFlagsFlagRuleUpdated
+    case featureFlagsFlagTargetCreated
+    case featureFlagsFlagRuleDeleted
+    case featureFlagsFlagTargetDeleted
     case invitationAccepted
     case invitationCreated
     case invitationResent
     case invitationRevoked
+    case issuerTrustCreated
+    case issuerTrustDeleted
+    case issuerTrustUpdated
     case magicAuthCreated
     case organizationCreated
     case organizationDeleted
@@ -95,6 +109,11 @@ public enum UpdateWebhookEndpointEvents: RawRepresentable, Codable, Sendable, Ha
     case permissionCreated
     case permissionDeleted
     case permissionUpdated
+    case pipesAccountConnectionAddFailed
+    case pipesAccountConnectionConnected
+    case pipesAccountConnectionConnectionFailed
+    case pipesAccountConnectionDisconnected
+    case pipesAccountConnectionReauthorizationNeeded
     case pipesConnectedAccountConnected
     case pipesConnectedAccountConnectionFailed
     case pipesConnectedAccountDisconnected
@@ -149,11 +168,14 @@ public enum UpdateWebhookEndpointEvents: RawRepresentable, Codable, Sendable, Ha
         case "api_key.created": self = .apiKeyCreated
         case "api_key.revoked": self = .apiKeyRevoked
         case "api_key.updated": self = .apiKeyUpdated
+        case "application.token_exchange_failed": self = .applicationTokenExchangeFailed
+        case "application.token_exchange_succeeded": self = .applicationTokenExchangeSucceeded
         case "connection.activated": self = .connectionActivated
         case "connection.deactivated": self = .connectionDeactivated
         case "connection.saml_certificate_renewal_required":
             self = .connectionSAMLCertificateRenewalRequired
         case "connection.saml_certificate_renewed": self = .connectionSAMLCertificateRenewed
+        case "connection.saml_certificate_replaced": self = .connectionSAMLCertificateReplaced
         case "connection.deleted": self = .connectionDeleted
         case "dsync.activated": self = .dsyncActivated
         case "dsync.deleted": self = .dsyncDeleted
@@ -175,10 +197,21 @@ public enum UpdateWebhookEndpointEvents: RawRepresentable, Codable, Sendable, Ha
         case "flag.deleted": self = .flagDeleted
         case "flag.updated": self = .flagUpdated
         case "flag.rule_updated": self = .flagRuleUpdated
+        case "feature_flags.flag.created": self = .featureFlagsFlagCreated
+        case "feature_flags.flag.updated": self = .featureFlagsFlagUpdated
+        case "feature_flags.flag.deleted": self = .featureFlagsFlagDeleted
+        case "feature_flags.flag_rule.created": self = .featureFlagsFlagRuleCreated
+        case "feature_flags.flag_rule.updated": self = .featureFlagsFlagRuleUpdated
+        case "feature_flags.flag_target.created": self = .featureFlagsFlagTargetCreated
+        case "feature_flags.flag_rule.deleted": self = .featureFlagsFlagRuleDeleted
+        case "feature_flags.flag_target.deleted": self = .featureFlagsFlagTargetDeleted
         case "invitation.accepted": self = .invitationAccepted
         case "invitation.created": self = .invitationCreated
         case "invitation.resent": self = .invitationResent
         case "invitation.revoked": self = .invitationRevoked
+        case "issuer_trust.created": self = .issuerTrustCreated
+        case "issuer_trust.deleted": self = .issuerTrustDeleted
+        case "issuer_trust.updated": self = .issuerTrustUpdated
         case "magic_auth.created": self = .magicAuthCreated
         case "organization.created": self = .organizationCreated
         case "organization.deleted": self = .organizationDeleted
@@ -205,6 +238,13 @@ public enum UpdateWebhookEndpointEvents: RawRepresentable, Codable, Sendable, Ha
         case "permission.created": self = .permissionCreated
         case "permission.deleted": self = .permissionDeleted
         case "permission.updated": self = .permissionUpdated
+        case "pipes.account_connection.add_failed": self = .pipesAccountConnectionAddFailed
+        case "pipes.account_connection.connected": self = .pipesAccountConnectionConnected
+        case "pipes.account_connection.connection_failed":
+            self = .pipesAccountConnectionConnectionFailed
+        case "pipes.account_connection.disconnected": self = .pipesAccountConnectionDisconnected
+        case "pipes.account_connection.reauthorization_needed":
+            self = .pipesAccountConnectionReauthorizationNeeded
         case "pipes.connected_account.connected": self = .pipesConnectedAccountConnected
         case "pipes.connected_account.connection_failed":
             self = .pipesConnectedAccountConnectionFailed
@@ -262,11 +302,14 @@ public enum UpdateWebhookEndpointEvents: RawRepresentable, Codable, Sendable, Ha
         case .apiKeyCreated: return "api_key.created"
         case .apiKeyRevoked: return "api_key.revoked"
         case .apiKeyUpdated: return "api_key.updated"
+        case .applicationTokenExchangeFailed: return "application.token_exchange_failed"
+        case .applicationTokenExchangeSucceeded: return "application.token_exchange_succeeded"
         case .connectionActivated: return "connection.activated"
         case .connectionDeactivated: return "connection.deactivated"
         case .connectionSAMLCertificateRenewalRequired:
             return "connection.saml_certificate_renewal_required"
         case .connectionSAMLCertificateRenewed: return "connection.saml_certificate_renewed"
+        case .connectionSAMLCertificateReplaced: return "connection.saml_certificate_replaced"
         case .connectionDeleted: return "connection.deleted"
         case .dsyncActivated: return "dsync.activated"
         case .dsyncDeleted: return "dsync.deleted"
@@ -288,10 +331,21 @@ public enum UpdateWebhookEndpointEvents: RawRepresentable, Codable, Sendable, Ha
         case .flagDeleted: return "flag.deleted"
         case .flagUpdated: return "flag.updated"
         case .flagRuleUpdated: return "flag.rule_updated"
+        case .featureFlagsFlagCreated: return "feature_flags.flag.created"
+        case .featureFlagsFlagUpdated: return "feature_flags.flag.updated"
+        case .featureFlagsFlagDeleted: return "feature_flags.flag.deleted"
+        case .featureFlagsFlagRuleCreated: return "feature_flags.flag_rule.created"
+        case .featureFlagsFlagRuleUpdated: return "feature_flags.flag_rule.updated"
+        case .featureFlagsFlagTargetCreated: return "feature_flags.flag_target.created"
+        case .featureFlagsFlagRuleDeleted: return "feature_flags.flag_rule.deleted"
+        case .featureFlagsFlagTargetDeleted: return "feature_flags.flag_target.deleted"
         case .invitationAccepted: return "invitation.accepted"
         case .invitationCreated: return "invitation.created"
         case .invitationResent: return "invitation.resent"
         case .invitationRevoked: return "invitation.revoked"
+        case .issuerTrustCreated: return "issuer_trust.created"
+        case .issuerTrustDeleted: return "issuer_trust.deleted"
+        case .issuerTrustUpdated: return "issuer_trust.updated"
         case .magicAuthCreated: return "magic_auth.created"
         case .organizationCreated: return "organization.created"
         case .organizationDeleted: return "organization.deleted"
@@ -318,6 +372,13 @@ public enum UpdateWebhookEndpointEvents: RawRepresentable, Codable, Sendable, Ha
         case .permissionCreated: return "permission.created"
         case .permissionDeleted: return "permission.deleted"
         case .permissionUpdated: return "permission.updated"
+        case .pipesAccountConnectionAddFailed: return "pipes.account_connection.add_failed"
+        case .pipesAccountConnectionConnected: return "pipes.account_connection.connected"
+        case .pipesAccountConnectionConnectionFailed:
+            return "pipes.account_connection.connection_failed"
+        case .pipesAccountConnectionDisconnected: return "pipes.account_connection.disconnected"
+        case .pipesAccountConnectionReauthorizationNeeded:
+            return "pipes.account_connection.reauthorization_needed"
         case .pipesConnectedAccountConnected: return "pipes.connected_account.connected"
         case .pipesConnectedAccountConnectionFailed:
             return "pipes.connected_account.connection_failed"
@@ -380,10 +441,13 @@ public enum UpdateWebhookEndpointEvents: RawRepresentable, Codable, Sendable, Ha
         .apiKeyCreated,
         .apiKeyRevoked,
         .apiKeyUpdated,
+        .applicationTokenExchangeFailed,
+        .applicationTokenExchangeSucceeded,
         .connectionActivated,
         .connectionDeactivated,
         .connectionSAMLCertificateRenewalRequired,
         .connectionSAMLCertificateRenewed,
+        .connectionSAMLCertificateReplaced,
         .connectionDeleted,
         .dsyncActivated,
         .dsyncDeleted,
@@ -405,10 +469,21 @@ public enum UpdateWebhookEndpointEvents: RawRepresentable, Codable, Sendable, Ha
         .flagDeleted,
         .flagUpdated,
         .flagRuleUpdated,
+        .featureFlagsFlagCreated,
+        .featureFlagsFlagUpdated,
+        .featureFlagsFlagDeleted,
+        .featureFlagsFlagRuleCreated,
+        .featureFlagsFlagRuleUpdated,
+        .featureFlagsFlagTargetCreated,
+        .featureFlagsFlagRuleDeleted,
+        .featureFlagsFlagTargetDeleted,
         .invitationAccepted,
         .invitationCreated,
         .invitationResent,
         .invitationRevoked,
+        .issuerTrustCreated,
+        .issuerTrustDeleted,
+        .issuerTrustUpdated,
         .magicAuthCreated,
         .organizationCreated,
         .organizationDeleted,
@@ -435,6 +510,11 @@ public enum UpdateWebhookEndpointEvents: RawRepresentable, Codable, Sendable, Ha
         .permissionCreated,
         .permissionDeleted,
         .permissionUpdated,
+        .pipesAccountConnectionAddFailed,
+        .pipesAccountConnectionConnected,
+        .pipesAccountConnectionConnectionFailed,
+        .pipesAccountConnectionDisconnected,
+        .pipesAccountConnectionReauthorizationNeeded,
         .pipesConnectedAccountConnected,
         .pipesConnectedAccountConnectionFailed,
         .pipesConnectedAccountDisconnected,

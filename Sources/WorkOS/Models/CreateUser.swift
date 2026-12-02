@@ -3,7 +3,7 @@
 import Foundation
 
 public struct CreateUser: Codable, Sendable, Equatable {
-    /// The email address of the user.
+    /// The email address of the user. WorkOS trims whitespace and converts the address to lowercase before storing it.
     public let email: String
     /// The first name of the user.
     public let firstName: String?
@@ -17,7 +17,7 @@ public struct CreateUser: Codable, Sendable, Equatable {
     public let metadata: [String: String]?
     /// The external ID of the user.
     public let externalId: String?
-    /// The IP address of the user's request.
+    /// The IP address of the user's request. Required when Radar is in Decision mode.
     public let ipAddress: String?
     /// The user agent string from the user's request.
     public let userAgent: String?

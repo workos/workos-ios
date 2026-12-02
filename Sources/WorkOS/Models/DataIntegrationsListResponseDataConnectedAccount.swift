@@ -2,11 +2,18 @@
 
 import Foundation
 
+/// The user's compatibility [connected account](https://workos.com/docs/reference/pipes/connected-account) for this provider, or `null` when the compatibility slot is empty. This legacy field never selects a standard connection.
 public struct DataIntegrationsListResponseDataConnectedAccount: Codable, Sendable, Equatable {
     /// Distinguishes the connected account object.
     public let object: String
     /// The unique identifier of the connected account.
     public let id: String
+    /// Whether this row is the compatibility connection visible to undeclared clients or a standard peer for plural-aware clients. The role does not indicate preference or creation order.
+    public let connectionRole: DataIntegrationsListResponseDataConnectedAccountConnectionRole
+    /// A best-effort identifier for the provider account this connection points at. It is correlation metadata, not the connection identifier or a selector.
+    public let accountIdentifier: String?
+    /// A mutable, non-unique display name for the provider account connection.
+    public let accountDisplayName: String?
     /// The [User](https://workos.com/docs/reference/authkit/user) identifier associated with this connection.
     public let userId: String?
     /// The [Organization](https://workos.com/docs/reference/organization) identifier associated with this connection, or `null` if not scoped to an organization.
@@ -21,17 +28,26 @@ public struct DataIntegrationsListResponseDataConnectedAccount: Codable, Sendabl
     public let clientId: String?
     /// The last four characters of the client secret supplied for this connection, or `null` when it can't be read. Only present when `auth_method` is `client_credentials`.
     public let clientSecretLast4: String?
-    /// The connection-level configuration values stored for this connection — the fields the provider declares at `installation` scope, excluding any it declares as secret. Only present when `auth_method` is `client_credentials`.
+    /// The connection-level configuration values stored for this connection — the fields the provider declares at `installation` scope, excluding secret and undeclared fields. Returned for every authentication method; empty when no stored values can be disclosed.
     public let config: [String: String]?
     /// The state of the connected account:
     /// - `connected`: The connection is active and tokens are valid.
-    /// - `needs_reauthorization`: The user needs to reauthorize the connection, typically because required scopes have changed.
+    /// - `needs_reauthorization`: The user needs to reauthorize the connection, typically because required scopes have changed. `state_reason` explains why when WorkOS invalidated the connection itself.
     /// - `disconnected`: The connection has been disconnected.
     public let state: DataIntegrationsListResponseDataConnectedAccountState
+    /// The [User](https://workos.com/docs/reference/authkit/user) whose authorization established this connection. `null` when the connection is developer-managed or its establisher is unknown, and when the establishing member lost access to the organization — in which case `state_reason` is `establishing_member_membership_ended`.
+    public let establishedByUserId: String?
+    /// Why WorkOS put the connection in its current `state`, or `null` when there is no WorkOS-recorded reason:
+    /// - `establishing_member_membership_ended`: The member who established this organization-owned connection is no longer an active member of the organization, so its credentials were cleared. An organization admin must provide new credentials.
+    ///
+    /// Additional values may be added; treat an unrecognized value as an unknown reason.
+    public let stateReason: String?
     /// The timestamp when the connection was created.
     public let createdAt: String
     /// The timestamp when the connection was last updated.
     public let updatedAt: String
+    /// Non-blocking warnings about an explicitly supplied label. Only writes return it, and only when another connection already uses the label; reads omit it.
+    public let warnings: [DataIntegrationsListResponseDataConnectedAccountWarning]?
     /// Use `user_id` instead.
     @available(*, deprecated)
     public let userlandUserId: String?
@@ -39,10 +55,13 @@ public struct DataIntegrationsListResponseDataConnectedAccount: Codable, Sendabl
     public init(
         object: String,
         id: String,
+        connectionRole: DataIntegrationsListResponseDataConnectedAccountConnectionRole,
         scopes: [String],
         state: DataIntegrationsListResponseDataConnectedAccountState,
         createdAt: String,
         updatedAt: String,
+        accountIdentifier: String? = nil,
+        accountDisplayName: String? = nil,
         userId: String? = nil,
         organizationId: String? = nil,
         authMethod: DataIntegrationsListResponseDataConnectedAccountAuthMethod? = nil,
@@ -50,10 +69,16 @@ public struct DataIntegrationsListResponseDataConnectedAccount: Codable, Sendabl
         clientId: String? = nil,
         clientSecretLast4: String? = nil,
         config: [String: String]? = nil,
+        establishedByUserId: String? = nil,
+        stateReason: String? = nil,
+        warnings: [DataIntegrationsListResponseDataConnectedAccountWarning]? = nil,
         userlandUserId: String? = nil
     ) {
         self.object = object
         self.id = id
+        self.connectionRole = connectionRole
+        self.accountIdentifier = accountIdentifier
+        self.accountDisplayName = accountDisplayName
         self.userId = userId
         self.organizationId = organizationId
         self.scopes = scopes
@@ -63,14 +88,20 @@ public struct DataIntegrationsListResponseDataConnectedAccount: Codable, Sendabl
         self.clientSecretLast4 = clientSecretLast4
         self.config = config
         self.state = state
+        self.establishedByUserId = establishedByUserId
+        self.stateReason = stateReason
         self.createdAt = createdAt
         self.updatedAt = updatedAt
+        self.warnings = warnings
         self.userlandUserId = userlandUserId
     }
 
     private enum CodingKeys: String, CodingKey {
         case object
         case id
+        case connectionRole = "connection_role"
+        case accountIdentifier = "account_identifier"
+        case accountDisplayName = "account_display_name"
         case userId = "user_id"
         case organizationId = "organization_id"
         case scopes
@@ -80,8 +111,11 @@ public struct DataIntegrationsListResponseDataConnectedAccount: Codable, Sendabl
         case clientSecretLast4 = "client_secret_last_4"
         case config
         case state
+        case establishedByUserId = "established_by_user_id"
+        case stateReason = "state_reason"
         case createdAt = "created_at"
         case updatedAt = "updated_at"
+        case warnings
         case userlandUserId
     }
 }

@@ -127,35 +127,6 @@ extension WorkOSClient {
         )
     }
 
-    /// Exchange a refresh token for new tokens. Works for both confidential
-    /// clients (API key configured) and public clients — the client secret is
-    /// only sent when an API key is present. `clientId` overrides the
-    /// configuration's client ID.
-    public func authKitRefreshTokenExchange(
-        refreshToken: String, organizationId: String? = nil, clientId: String? = nil,
-        requestOptions: RequestOptions? = nil
-    ) async throws -> AuthenticateResponse {
-        guard let resolvedClientId = clientId ?? configuration.clientID else {
-            throw HelperError.missingClientID
-        }
-        var body = EncodableBody()
-        body.set("refresh_token", refreshToken)
-        body.set("organization_id", organizationId)
-        body.set("grant_type", "refresh_token")
-        body.set("client_id", resolvedClientId)
-        if !configuration.apiKey.isEmpty {
-            body.set("client_secret", configuration.apiKey)
-        }
-        return try await transport.request(
-            method: "POST",
-            path: "user_management/authenticate",
-            query: [],
-            body: body,
-            options: requestOptions,
-            as: AuthenticateResponse.self
-        )
-    }
-
     /// Initiate a device authorization flow (RFC 8628, part 1).
     public func authKitStartDeviceAuthorization(
         clientId: String? = nil, requestOptions: RequestOptions? = nil
@@ -169,7 +140,7 @@ extension WorkOSClient {
 
     /// Poll for device-code completion (RFC 8628, part 2). Blocks until the
     /// user completes authorization, a non-pending error occurs, or the task
-    /// is cancelled.
+    /// is canceled.
     public func authKitPollDeviceCode(
         deviceCode: String, interval: Int = 5, requestOptions: RequestOptions? = nil
     ) async throws -> AuthenticateResponse {

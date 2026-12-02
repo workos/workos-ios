@@ -8,25 +8,24 @@ public struct Connect: Sendable {
 
     /// Complete external authentication
     ///
-    /// Completes an external authentication flow and returns control to AuthKit. This endpoint is used with [Standalone Connect](https://workos.com/docs/authkit/connect/standalone) to bridge your existing authentication system with the Connect OAuth API infrastructure.
+    /// Completes a [Standalone Connect](https://workos.com/docs/authkit/connect/standalone) login by creating or updating the AuthKit user and returning a `redirect_uri` your application should redirect to so AuthKit can finish the flow.
     ///
-    /// After successfully authenticating a user in your application, calling this endpoint will:
+    /// The user is matched by `id`, stored as its `external_id`, and updated if found. Otherwise:
     ///
-    /// - Create or update the user in AuthKit, using the given `id` as its `external_id`.
-    /// - Return a `redirect_uri` your application should redirect to in order for AuthKit to complete the flow
-    ///
-    /// Users are automatically created or updated based on the `id` and `email` provided. If a user with the same `id` exists, their information is updated. Otherwise, a new user is created.
-    ///
-    /// If you provide a new `id` with an `email` that already belongs to an existing user, the request will fail with an error as email addresses are unique to a user.
+    /// - If a user with the given `email` has no `external_id`, it is linked to `id`.
+    /// - If a user with the given `email` has a different `external_id`, the request fails.
+    /// - If no user has the given `email`, a new user is created.
     ///
     /// - Parameter externalAuthId: Identifier provided when AuthKit redirected to your login page.
     /// - Parameter user: The user to create or update in AuthKit.
     /// - Parameter userConsentOptions: Array of [User Consent Options](https://workos.com/docs/reference/workos-connect/standalone/user-consent-options) to store with the session.
+    /// - Parameter organizationId: The ID of the organization to bind the authorization to. The user must be an active member of it, and the organization picker is not shown.
     /// - Parameter requestOptions: Per-request overrides (idempotency key, API key, headers, timeout).
     public func completeOAuth2(
         externalAuthId: String,
         user: UserObject,
         userConsentOptions: [UserConsentOption]? = nil,
+        organizationId: String? = nil,
         requestOptions: RequestOptions? = nil
     ) async throws -> ExternalAuthCompleteResponse {
         let path = "authkit/oauth2/complete"
@@ -34,6 +33,7 @@ public struct Connect: Sendable {
         body.set("external_auth_id", externalAuthId)
         body.set("user", user)
         body.set("user_consent_options", userConsentOptions)
+        body.set("organization_id", organizationId)
         return try await transport.request(
             method: "POST",
             path: path,
@@ -227,6 +227,7 @@ public struct Connect: Sendable {
     /// - Parameter description: A description for the application.
     /// - Parameter scopes: The OAuth scopes granted to the application.
     /// - Parameter redirectUris: Updated redirect URIs for the application. OAuth applications only.
+    /// - Parameter corsOrigins: Updated origins allowed to call the OAuth token endpoint for this application from a browser. Replaces the existing list. OAuth applications only.
     /// - Parameter requestOptions: Per-request overrides (idempotency key, API key, headers, timeout).
     public func updateApplication(
         id: String,
@@ -234,6 +235,7 @@ public struct Connect: Sendable {
         description: String? = nil,
         scopes: [String]? = nil,
         redirectUris: [RedirectUriInput]? = nil,
+        corsOrigins: [String]? = nil,
         requestOptions: RequestOptions? = nil
     ) async throws -> ConnectApplication {
         let path = "connect/applications/\(PathEncoding.segment(id))"
@@ -242,6 +244,7 @@ public struct Connect: Sendable {
         body.set("description", description)
         body.set("scopes", scopes)
         body.set("redirect_uris", redirectUris)
+        body.set("cors_origins", corsOrigins)
         return try await transport.request(
             method: "PUT",
             path: path,

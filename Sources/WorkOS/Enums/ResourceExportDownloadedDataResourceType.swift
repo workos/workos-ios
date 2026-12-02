@@ -11,6 +11,10 @@ public enum ResourceExportDownloadedDataResourceType: RawRepresentable, Codable,
     case sessions
     case auditLogEvents
     case connections
+    case directoryUsers
+    case scimLogs
+    case radarDetections
+    case teamActivityLogEvents
     /// A value not known at SDK generation time.
     case unknown(String)
 
@@ -22,6 +26,10 @@ public enum ResourceExportDownloadedDataResourceType: RawRepresentable, Codable,
         case "sessions": self = .sessions
         case "auditLogEvents": self = .auditLogEvents
         case "connections": self = .connections
+        case "directoryUsers": self = .directoryUsers
+        case "scimLogs": self = .scimLogs
+        case "radarDetections": self = .radarDetections
+        case "teamActivityLogEvents": self = .teamActivityLogEvents
         default: self = .unknown(rawValue)
         }
     }
@@ -34,6 +42,10 @@ public enum ResourceExportDownloadedDataResourceType: RawRepresentable, Codable,
         case .sessions: return "sessions"
         case .auditLogEvents: return "auditLogEvents"
         case .connections: return "connections"
+        case .directoryUsers: return "directoryUsers"
+        case .scimLogs: return "scimLogs"
+        case .radarDetections: return "radarDetections"
+        case .teamActivityLogEvents: return "teamActivityLogEvents"
         case .unknown(let value): return value
         }
     }
@@ -55,5 +67,9 @@ public enum ResourceExportDownloadedDataResourceType: RawRepresentable, Codable,
         .sessions,
         .auditLogEvents,
         .connections,
+        .directoryUsers,
+        .scimLogs,
+        .radarDetections,
+        .teamActivityLogEvents,
     ]
 }

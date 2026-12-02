@@ -1,5 +1,89 @@
 # Changelog
 
+## [0.10.0](https://github.com/workos/workos-ios/compare/v0.9.0...v0.10.0) (2026-11-13)
+
+
+### Features
+
+* **directory_sync:** Change directory sync API surface ([#53](https://github.com/workos/workos-ios/issues/53)) ([ad8e222](https://github.com/workos/workos-ios/commit/ad8e22274bb4a93cbb908dc12cb796a186875f56))
+* **pipes:** Update Pipes API surface ([#53](https://github.com/workos/workos-ios/issues/53)) ([ad8e222](https://github.com/workos/workos-ios/commit/ad8e22274bb4a93cbb908dc12cb796a186875f56))
+* **sso:** Update SSO API surface ([#54](https://github.com/workos/workos-ios/issues/54)) ([886e152](https://github.com/workos/workos-ios/commit/886e152542327facd3a06f37bd7b61981550ea36))
+
+
+### Bug Fixes
+
+* **session:** Reject non-user access tokens in session authentication ([#51](https://github.com/workos/workos-ios/issues/51)) ([4eb6a8d](https://github.com/workos/workos-ios/commit/4eb6a8decd76c056f167b9d92dfd9df0aff96a2e))
+
+## [0.9.0](https://github.com/workos/workos-ios/compare/v0.8.0...v0.9.0) (2026-11-04)
+
+
+### Features
+
+* **events:** Change events API surface ([#49](https://github.com/workos/workos-ios/issues/49)) ([d616b1f](https://github.com/workos/workos-ios/commit/d616b1fa8ef4fc3e38ce26574c0d8c0dc0047ffb))
+* **feature_flags:** Add feature flag API surface ([#49](https://github.com/workos/workos-ios/issues/49)) ([d616b1f](https://github.com/workos/workos-ios/commit/d616b1fa8ef4fc3e38ce26574c0d8c0dc0047ffb))
+* **pipes:** Change Pipes API surface ([#49](https://github.com/workos/workos-ios/issues/49)) ([d616b1f](https://github.com/workos/workos-ios/commit/d616b1fa8ef4fc3e38ce26574c0d8c0dc0047ffb))
+* **webhooks:** Add webhook API surface ([#49](https://github.com/workos/workos-ios/issues/49)) ([d616b1f](https://github.com/workos/workos-ios/commit/d616b1fa8ef4fc3e38ce26574c0d8c0dc0047ffb))
+
+
+### Bug Fixes
+
+* **events:** Updated model `EventSchema` ([#49](https://github.com/workos/workos-ios/issues/49)) ([d616b1f](https://github.com/workos/workos-ios/commit/d616b1fa8ef4fc3e38ce26574c0d8c0dc0047ffb))
+
+## [0.8.0](https://github.com/workos/workos-ios/compare/v0.7.0...v0.8.0) (2026-10-19)
+
+
+### Features
+
+* **admin_portal:** SDK surface change: `AdminPortal.createRevokeLink` was renamed to `AdminPortal.revokeLink` ([#44](https://github.com/workos/workos-ios/issues/44)) ([27b819a](https://github.com/workos/workos-ios/commit/27b819a3d0e45d185fa05d1ecf15a7756fbda3e1))
+* **admin_portal:** Update admin portal API surface ([#43](https://github.com/workos/workos-ios/issues/43)) ([59e0fee](https://github.com/workos/workos-ios/commit/59e0fee282fe5a8bb8588c2a657d13163f577a5f))
+* **audit_logs:** Update audit log API surface ([#43](https://github.com/workos/workos-ios/issues/43)) ([59e0fee](https://github.com/workos/workos-ios/commit/59e0fee282fe5a8bb8588c2a657d13163f577a5f))
+* **authorization:** Update authorization API surface ([#43](https://github.com/workos/workos-ios/issues/43)) ([59e0fee](https://github.com/workos/workos-ios/commit/59e0fee282fe5a8bb8588c2a657d13163f577a5f))
+* **feature_flags:** Update feature flag API surface ([#43](https://github.com/workos/workos-ios/issues/43)) ([59e0fee](https://github.com/workos/workos-ios/commit/59e0fee282fe5a8bb8588c2a657d13163f577a5f))
+* **generated:** AdminPortal, Agents, ApiKeys, AuditLogs, Authorization, ClientApi, Connect, DirectorySync, Events, FeatureFlags, Groups, MultiFactorAuth, OrganizationDomains, OrganizationMembership, Organizations, Pipes, PipesProvider, PlatformTeams, Radar, SSO, UserManagement, Vault, Webhooks, Widgets (batch aeefef11) ([#46](https://github.com/workos/workos-ios/issues/46)) ([65b159a](https://github.com/workos/workos-ios/commit/65b159aa6f6dbae773a5b499bfb56eecf9d26871))
+* **generated:** Authorization (batch c64ce1e7) ([#38](https://github.com/workos/workos-ios/issues/38)) ([fd9162a](https://github.com/workos/workos-ios/commit/fd9162ae193c8a87bad495f1496535dcfb8f93e3))
+* **organizations:** Update organization API surface ([#43](https://github.com/workos/workos-ios/issues/43)) ([59e0fee](https://github.com/workos/workos-ios/commit/59e0fee282fe5a8bb8588c2a657d13163f577a5f))
+* **pipes:** Change Pipes API surface ([#43](https://github.com/workos/workos-ios/issues/43)) ([59e0fee](https://github.com/workos/workos-ios/commit/59e0fee282fe5a8bb8588c2a657d13163f577a5f))
+* **pipes:** Update Pipes API surface ([#43](https://github.com/workos/workos-ios/issues/43)) ([59e0fee](https://github.com/workos/workos-ios/commit/59e0fee282fe5a8bb8588c2a657d13163f577a5f))
+* **radar:** Update radar API surface ([#43](https://github.com/workos/workos-ios/issues/43)) ([59e0fee](https://github.com/workos/workos-ios/commit/59e0fee282fe5a8bb8588c2a657d13163f577a5f))
+* **user_management:** Update user management API surface ([#43](https://github.com/workos/workos-ios/issues/43)) ([59e0fee](https://github.com/workos/workos-ios/commit/59e0fee282fe5a8bb8588c2a657d13163f577a5f))
+* **user_management:** Update user management API surface ([#44](https://github.com/workos/workos-ios/issues/44)) ([27b819a](https://github.com/workos/workos-ios/commit/27b819a3d0e45d185fa05d1ecf15a7756fbda3e1))
+
+
+### Bug Fixes
+
+* **auth:** support public-client session refresh ([#42](https://github.com/workos/workos-ios/issues/42)) ([bbda327](https://github.com/workos/workos-ios/commit/bbda32754d12f9fe14548571704484a32b40fc55))
+* **user_management:** Change errors for endpoint `POST /user_management/authenticate` ([#44](https://github.com/workos/workos-ios/issues/44)) ([27b819a](https://github.com/workos/workos-ios/commit/27b819a3d0e45d185fa05d1ecf15a7756fbda3e1))
+
+## [0.7.0](https://github.com/workos/workos-ios/compare/v0.6.0...v0.7.0) (2026-09-18)
+
+
+### ⚠ BREAKING CHANGES
+
+* **sso:** Change SSO API surface ([#32](https://github.com/workos/workos-ios/issues/32))
+
+### Features
+
+* **admin_portal:** Change admin portal API surface ([#30](https://github.com/workos/workos-ios/issues/30)) ([9d94129](https://github.com/workos/workos-ios/commit/9d94129b6e5c0b279283c0be882ff256df91ed80))
+* **agents:** Add parameter `AgentsSessions.list.organization_id` ([#34](https://github.com/workos/workos-ios/issues/34)) ([75cb82b](https://github.com/workos/workos-ios/commit/75cb82b321c3e24ad425c06bc3227655ed10f073))
+* **audit_logs:** Change audit log API surface ([#30](https://github.com/workos/workos-ios/issues/30)) ([9d94129](https://github.com/workos/workos-ios/commit/9d94129b6e5c0b279283c0be882ff256df91ed80))
+* **authorization:** Change authorization API surface ([#30](https://github.com/workos/workos-ios/issues/30)) ([9d94129](https://github.com/workos/workos-ios/commit/9d94129b6e5c0b279283c0be882ff256df91ed80))
+* **events:** Change events API surface ([#30](https://github.com/workos/workos-ios/issues/30)) ([9d94129](https://github.com/workos/workos-ios/commit/9d94129b6e5c0b279283c0be882ff256df91ed80))
+* **pipes:** SDK surface change: Parameter "requestOptions" moved from position 3 to 4 on "Pipes.createDataIntegrationCredential" ([#28](https://github.com/workos/workos-ios/issues/28)) ([164233e](https://github.com/workos/workos-ios/commit/164233edac998b8f7d9631af043f69a4b02db4c7))
+* **pipes:** Update Pipes API surface ([#34](https://github.com/workos/workos-ios/issues/34)) ([75cb82b](https://github.com/workos/workos-ios/commit/75cb82b321c3e24ad425c06bc3227655ed10f073))
+* **sso:** Change SSO API surface ([#30](https://github.com/workos/workos-ios/issues/30)) ([9d94129](https://github.com/workos/workos-ios/commit/9d94129b6e5c0b279283c0be882ff256df91ed80))
+* **sso:** Change SSO API surface ([#32](https://github.com/workos/workos-ios/issues/32)) ([1403b3a](https://github.com/workos/workos-ios/commit/1403b3affc84bd2ba2aeecca34e79d77ebd30629))
+* **user_management:** Add user management API surface ([#34](https://github.com/workos/workos-ios/issues/34)) ([75cb82b](https://github.com/workos/workos-ios/commit/75cb82b321c3e24ad425c06bc3227655ed10f073))
+* **user_management:** Change user management API surface ([#30](https://github.com/workos/workos-ios/issues/30)) ([9d94129](https://github.com/workos/workos-ios/commit/9d94129b6e5c0b279283c0be882ff256df91ed80))
+
+
+### Bug Fixes
+
+* **auth:** verify sealed-session access tokens ([#33](https://github.com/workos/workos-ios/issues/33)) ([2b1da37](https://github.com/workos/workos-ios/commit/2b1da37c3ae4108e5658fd114e43caaf6c33f036))
+* **multi_factor_auth:** Change errors for endpoint `POST /auth/factors/{id}/challenge` ([#36](https://github.com/workos/workos-ios/issues/36)) ([f332606](https://github.com/workos/workos-ios/commit/f33260622ecb299458e074d9eb29847f0ddfdab8))
+* **multi_factor_auth:** Change errors for endpoint `POST /auth/factors/{id}/challenge` ([#37](https://github.com/workos/workos-ios/issues/37)) ([9da3c08](https://github.com/workos/workos-ios/commit/9da3c08901da1c311de2911648953829af100328))
+* **pipes:** Move organization connected-account operations onto Pipes ([#37](https://github.com/workos/workos-ios/issues/37)) ([9da3c08](https://github.com/workos/workos-ios/commit/9da3c08901da1c311de2911648953829af100328))
+* **pipes:** Update Pipes API surface ([#34](https://github.com/workos/workos-ios/issues/34)) ([75cb82b](https://github.com/workos/workos-ios/commit/75cb82b321c3e24ad425c06bc3227655ed10f073))
+
 ## [0.6.0](https://github.com/workos/workos-ios/compare/v0.5.0...v0.6.0) (2026-09-01)
 
 

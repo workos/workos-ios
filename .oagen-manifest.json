@@ -4,7 +4,17 @@
   "files": [
     ".oagen-ios-smoke.json",
     "Sources/WorkOS/Enums/AgentAdminValidateCredentialRequestType.swift",
+    "Sources/WorkOS/Enums/AgentBlueprintCreatedDataInvocableAsInstanceTypes.swift",
+    "Sources/WorkOS/Enums/AgentBlueprintCreatedDataScopedPermissionInstanceTypes.swift",
+    "Sources/WorkOS/Enums/AgentBlueprintInvocableAsInstanceTypes.swift",
+    "Sources/WorkOS/Enums/AgentBlueprintScopedPermissionInstanceTypes.swift",
+    "Sources/WorkOS/Enums/AgentBlueprintUpdatedDataInvocableAsInstanceTypes.swift",
+    "Sources/WorkOS/Enums/AgentBlueprintUpdatedDataScopedPermissionInstanceTypes.swift",
+    "Sources/WorkOS/Enums/AgentBlueprintsCreateRequestInvocableAsInstanceTypes.swift",
+    "Sources/WorkOS/Enums/AgentBlueprintsCreateRequestPermissionInstanceTypes.swift",
     "Sources/WorkOS/Enums/AgentBlueprintsTokenMintTokenRequestType.swift",
+    "Sources/WorkOS/Enums/AgentBlueprintsUpdateRequestInvocableAsInstanceTypes.swift",
+    "Sources/WorkOS/Enums/AgentBlueprintsUpdateRequestPermissionInstanceTypes.swift",
     "Sources/WorkOS/Enums/AgentInstanceCreatedDataType.swift",
     "Sources/WorkOS/Enums/AgentInstanceDeletedDataType.swift",
     "Sources/WorkOS/Enums/AgentInstanceSessionStatus.swift",
@@ -25,46 +35,68 @@
     "Sources/WorkOS/Enums/AuthenticationFactorsCreateRequestType.swift",
     "Sources/WorkOS/Enums/AuthenticationRadarRiskDetectedDataAction.swift",
     "Sources/WorkOS/Enums/AuthorizationAssignment.swift",
+    "Sources/WorkOS/Enums/AuthorizationUrlNotFoundErrorBodyCode.swift",
+    "Sources/WorkOS/Enums/AuthorizationUrlRequestErrorBodyCode.swift",
     "Sources/WorkOS/Enums/ClaimViewResponseStatus.swift",
     "Sources/WorkOS/Enums/ConnectedAccountAuthMethod.swift",
+    "Sources/WorkOS/Enums/ConnectedAccountConnectionRole.swift",
     "Sources/WorkOS/Enums/ConnectedAccountInputState.swift",
     "Sources/WorkOS/Enums/ConnectedAccountState.swift",
     "Sources/WorkOS/Enums/ConnectionActivatedDataConnectionType.swift",
     "Sources/WorkOS/Enums/ConnectionActivatedDataState.swift",
     "Sources/WorkOS/Enums/ConnectionActivatedDataStatus.swift",
+    "Sources/WorkOS/Enums/ConnectionCreationConflictErrorBodyCode.swift",
+    "Sources/WorkOS/Enums/ConnectionCreationNotFoundErrorBodyCode.swift",
     "Sources/WorkOS/Enums/ConnectionDeactivatedDataConnectionType.swift",
     "Sources/WorkOS/Enums/ConnectionDeactivatedDataState.swift",
     "Sources/WorkOS/Enums/ConnectionDeactivatedDataStatus.swift",
     "Sources/WorkOS/Enums/ConnectionDeletedDataConnectionType.swift",
     "Sources/WorkOS/Enums/ConnectionDeletedDataState.swift",
+    "Sources/WorkOS/Enums/ConnectionFinishErrorBodyCode.swift",
     "Sources/WorkOS/Enums/ConnectionSAMLCertificateRenewalRequiredDataCertificateCertificateType.swift",
     "Sources/WorkOS/Enums/ConnectionSAMLCertificateRenewedDataCertificateCertificateType.swift",
+    "Sources/WorkOS/Enums/ConnectionSAMLCertificateReplacedDataCertificateCertificateType.swift",
     "Sources/WorkOS/Enums/ConnectionState.swift",
     "Sources/WorkOS/Enums/ConnectionStatus.swift",
     "Sources/WorkOS/Enums/ConnectionType.swift",
     "Sources/WorkOS/Enums/ConnectionsConnectionType.swift",
+    "Sources/WorkOS/Enums/ConnectionsState.swift",
+    "Sources/WorkOS/Enums/CreateConnectedAccountState.swift",
     "Sources/WorkOS/Enums/CreateConnectionOidcOptionsIdTokenSignatureAlgorithm.swift",
     "Sources/WorkOS/Enums/CreateConnectionOidcOptionsTokenAuthenticationMethod.swift",
     "Sources/WorkOS/Enums/CreateDataIntegrationAuthMethods.swift",
     "Sources/WorkOS/Enums/CreateDataIntegrationOwnership.swift",
+    "Sources/WorkOS/Enums/CreateMagicCodeAndReturnLocale.swift",
+    "Sources/WorkOS/Enums/CreateOrganizationConnectedAccountState.swift",
+    "Sources/WorkOS/Enums/CreatePasswordResetTokenLocale.swift",
     "Sources/WorkOS/Enums/CreateUserInviteOptionsLocale.swift",
     "Sources/WorkOS/Enums/CreateUserPasswordHashType.swift",
     "Sources/WorkOS/Enums/CreateUserPasswordSaltPosition.swift",
     "Sources/WorkOS/Enums/CreateWebhookEndpointEvents.swift",
     "Sources/WorkOS/Enums/CustomProviderDefinitionAuthenticateVia.swift",
     "Sources/WorkOS/Enums/DataIntegrationAccessTokenResponseError.swift",
+    "Sources/WorkOS/Enums/DataIntegrationAccessTokenResponseWithErrorError.swift",
     "Sources/WorkOS/Enums/DataIntegrationAuthMethods.swift",
     "Sources/WorkOS/Enums/DataIntegrationCredentialType.swift",
     "Sources/WorkOS/Enums/DataIntegrationCredentialsCredentialsType.swift",
     "Sources/WorkOS/Enums/DataIntegrationCredentialsInputType.swift",
     "Sources/WorkOS/Enums/DataIntegrationCredentialsResponseError.swift",
+    "Sources/WorkOS/Enums/DataIntegrationCredentialsResponseWithErrorError.swift",
     "Sources/WorkOS/Enums/DataIntegrationCustomProviderAuthenticateVia.swift",
+    "Sources/WorkOS/Enums/DataIntegrationInstallationConnectionRole.swift",
     "Sources/WorkOS/Enums/DataIntegrationOwnership.swift",
     "Sources/WorkOS/Enums/DataIntegrationState.swift",
+    "Sources/WorkOS/Enums/DataIntegrationVendedCredentialAuthMethod.swift",
+    "Sources/WorkOS/Enums/DataIntegrationsCreateApiKeyConnectionRequestConnectionOwner.swift",
+    "Sources/WorkOS/Enums/DataIntegrationsCreateClientCredentialsConnectionRequestConnectionOwner.swift",
+    "Sources/WorkOS/Enums/DataIntegrationsGetDataIntegrationAuthorizeUrlRequestConnectionIntent.swift",
+    "Sources/WorkOS/Enums/DataIntegrationsGetDataIntegrationAuthorizeUrlRequestConnectionOwner.swift",
     "Sources/WorkOS/Enums/DataIntegrationsGetUserTokenRequestConnectionOwner.swift",
     "Sources/WorkOS/Enums/DataIntegrationsListResponseDataAuthMethods.swift",
     "Sources/WorkOS/Enums/DataIntegrationsListResponseDataConnectedAccountAuthMethod.swift",
+    "Sources/WorkOS/Enums/DataIntegrationsListResponseDataConnectedAccountConnectionRole.swift",
     "Sources/WorkOS/Enums/DataIntegrationsListResponseDataConnectedAccountState.swift",
+    "Sources/WorkOS/Enums/DataIntegrationsListResponseDataConnectionOwner.swift",
     "Sources/WorkOS/Enums/DataIntegrationsListResponseDataOwnership.swift",
     "Sources/WorkOS/Enums/DataIntegrationsUpsertApiKeyRequestConnectionOwner.swift",
     "Sources/WorkOS/Enums/DataIntegrationsUpsertClientCredentialsRequestConnectionOwner.swift",
@@ -78,7 +110,16 @@
     "Sources/WorkOS/Enums/DsyncDeletedDataState.swift",
     "Sources/WorkOS/Enums/DsyncDeletedDataType.swift",
     "Sources/WorkOS/Enums/DsyncUserUpdatedDataState.swift",
+    "Sources/WorkOS/Enums/ErrorBodyCode.swift",
     "Sources/WorkOS/Enums/EventContextActorSource.swift",
+    "Sources/WorkOS/Enums/FeatureFlagsFlagCreatedContextActorSource.swift",
+    "Sources/WorkOS/Enums/FeatureFlagsFlagDeletedContextActorSource.swift",
+    "Sources/WorkOS/Enums/FeatureFlagsFlagRuleCreatedContextActorSource.swift",
+    "Sources/WorkOS/Enums/FeatureFlagsFlagRuleDeletedContextActorSource.swift",
+    "Sources/WorkOS/Enums/FeatureFlagsFlagRuleUpdatedContextActorSource.swift",
+    "Sources/WorkOS/Enums/FeatureFlagsFlagTargetCreatedContextActorSource.swift",
+    "Sources/WorkOS/Enums/FeatureFlagsFlagTargetDeletedContextActorSource.swift",
+    "Sources/WorkOS/Enums/FeatureFlagsFlagUpdatedContextActorSource.swift",
     "Sources/WorkOS/Enums/FlagCreatedContextActorSource.swift",
     "Sources/WorkOS/Enums/FlagDeletedContextActorSource.swift",
     "Sources/WorkOS/Enums/FlagRuleUpdatedContextAccessType.swift",
@@ -92,6 +133,8 @@
     "Sources/WorkOS/Enums/InvitationRevokedDataState.swift",
     "Sources/WorkOS/Enums/InvitationState.swift",
     "Sources/WorkOS/Enums/InviteItContactIntents.swift",
+    "Sources/WorkOS/Enums/OrganizationConnectedAccountImportErrorBodyCode.swift",
+    "Sources/WorkOS/Enums/OrganizationConnectedAccountState.swift",
     "Sources/WorkOS/Enums/OrganizationCreatedDataDomainState.swift",
     "Sources/WorkOS/Enums/OrganizationCreatedDataDomainVerificationStrategy.swift",
     "Sources/WorkOS/Enums/OrganizationDeletedDataDomainState.swift",
@@ -119,9 +162,26 @@
     "Sources/WorkOS/Enums/PaginationOrder.swift",
     "Sources/WorkOS/Enums/PatchConnectionOidcOptionsIdTokenSignatureAlgorithm.swift",
     "Sources/WorkOS/Enums/PatchConnectionOidcOptionsTokenAuthenticationMethod.swift",
+    "Sources/WorkOS/Enums/PipeConnectedAccountAuthMethod.swift",
+    "Sources/WorkOS/Enums/PipeConnectedAccountConnectionRole.swift",
     "Sources/WorkOS/Enums/PipeConnectedAccountState.swift",
     "Sources/WorkOS/Enums/PipesOwnership.swift",
+    "Sources/WorkOS/Enums/PipesProviderOwnership.swift",
     "Sources/WorkOS/Enums/ProfileConnectionType.swift",
+    "Sources/WorkOS/Enums/RadarDetectionAction.swift",
+    "Sources/WorkOS/Enums/RadarDetectionAuthMethod.swift",
+    "Sources/WorkOS/Enums/RadarDetectionBotDetectionDetailsBrowserSignals.swift",
+    "Sources/WorkOS/Enums/RadarDetectionBotDetectionDetailsDecidedBy.swift",
+    "Sources/WorkOS/Enums/RadarDetectionBotDetectionDetailsEmailPattern.swift",
+    "Sources/WorkOS/Enums/RadarDetectionBotDetectionDetailsIpRisk.swift",
+    "Sources/WorkOS/Enums/RadarDetectionBotDetectionSignalAction.swift",
+    "Sources/WorkOS/Enums/RadarDetectionBotDetectionSignalSignal.swift",
+    "Sources/WorkOS/Enums/RadarDetectionBruteForceAttackDetailsMatchedOn.swift",
+    "Sources/WorkOS/Enums/RadarDetectionChallengeType.swift",
+    "Sources/WorkOS/Enums/RadarDetectionControl.swift",
+    "Sources/WorkOS/Enums/RadarDetectionListAction.swift",
+    "Sources/WorkOS/Enums/RadarDetectionListType.swift",
+    "Sources/WorkOS/Enums/RadarDetectionVerdict.swift",
     "Sources/WorkOS/Enums/RadarListAction.swift",
     "Sources/WorkOS/Enums/RadarListType.swift",
     "Sources/WorkOS/Enums/RadarStandaloneAssessRequestAction.swift",
@@ -137,18 +197,23 @@
     "Sources/WorkOS/Enums/RoleType.swift",
     "Sources/WorkOS/Enums/SSOGrantType.swift",
     "Sources/WorkOS/Enums/SSOProvider.swift",
+    "Sources/WorkOS/Enums/SendEmailChangeLocale.swift",
+    "Sources/WorkOS/Enums/SendVerificationEmailLocale.swift",
     "Sources/WorkOS/Enums/SessionCreatedDataAuthMethod.swift",
     "Sources/WorkOS/Enums/SessionCreatedDataStatus.swift",
     "Sources/WorkOS/Enums/SessionRevokedDataAuthMethod.swift",
     "Sources/WorkOS/Enums/SessionRevokedDataStatus.swift",
+    "Sources/WorkOS/Enums/SmsSignInTrigger.swift",
     "Sources/WorkOS/Enums/TeamProductionState.swift",
     "Sources/WorkOS/Enums/TokenQueryGrantType.swift",
     "Sources/WorkOS/Enums/UpdateAuditLogsRetentionRetentionPeriod.swift",
+    "Sources/WorkOS/Enums/UpdateAuditLogsRetentionWithRetentionPeriodRetentionPeriod.swift",
     "Sources/WorkOS/Enums/UpdateCustomProviderDefinitionAuthenticateVia.swift",
     "Sources/WorkOS/Enums/UpdateUserPasswordHashType.swift",
     "Sources/WorkOS/Enums/UpdateUserPasswordSaltPosition.swift",
     "Sources/WorkOS/Enums/UpdateWebhookEndpointEvents.swift",
     "Sources/WorkOS/Enums/UpdateWebhookEndpointStatus.swift",
+    "Sources/WorkOS/Enums/UserConnectedAccountImportErrorBodyCode.swift",
     "Sources/WorkOS/Enums/UserIdentitiesGetItemProvider.swift",
     "Sources/WorkOS/Enums/UserInviteState.swift",
     "Sources/WorkOS/Enums/UserManagementAuthenticationProvider.swift",
@@ -167,6 +232,7 @@
     "Sources/WorkOS/Enums/VaultDataUpdatedDataActorSource.swift",
     "Sources/WorkOS/Enums/VaultDekDecryptedDataActorSource.swift",
     "Sources/WorkOS/Enums/VaultDekReadDataActorSource.swift",
+    "Sources/WorkOS/Enums/VaultDekRekeyedDataActorSource.swift",
     "Sources/WorkOS/Enums/VaultKekCreatedDataActorSource.swift",
     "Sources/WorkOS/Enums/VaultKekDeletedDataActorSource.swift",
     "Sources/WorkOS/Enums/VaultMetadataReadDataActorSource.swift",
@@ -176,10 +242,13 @@
     "Sources/WorkOS/Enums/WaitlistUserState.swift",
     "Sources/WorkOS/Enums/WebhookEndpointStatus.swift",
     "Sources/WorkOS/Enums/WidgetSessionTokenScopes.swift",
+    "Sources/WorkOS/Models/AccessDeniedOAuthErrorBody.swift",
     "Sources/WorkOS/Models/AccessTokenAgentRegistrationCredentialIssuedDataDetail.swift",
     "Sources/WorkOS/Models/AccountSelectionRequiredError.swift",
+    "Sources/WorkOS/Models/AccountSelectionRequiredErrorBody.swift",
     "Sources/WorkOS/Models/ActionAuthenticationDenied.swift",
     "Sources/WorkOS/Models/ActionAuthenticationDeniedData.swift",
+    "Sources/WorkOS/Models/ActionDeniedErrorBody.swift",
     "Sources/WorkOS/Models/ActionUserRegistrationDenied.swift",
     "Sources/WorkOS/Models/ActionUserRegistrationDeniedData.swift",
     "Sources/WorkOS/Models/Actor.swift",
@@ -190,23 +259,33 @@
     "Sources/WorkOS/Models/AgentBlueprint.swift",
     "Sources/WorkOS/Models/AgentBlueprintCreated.swift",
     "Sources/WorkOS/Models/AgentBlueprintCreatedData.swift",
+    "Sources/WorkOS/Models/AgentBlueprintCreatedDataInvocableAs.swift",
     "Sources/WorkOS/Models/AgentBlueprintCreatedDataInvocableBy.swift",
+    "Sources/WorkOS/Models/AgentBlueprintCreatedDataScopedPermission.swift",
     "Sources/WorkOS/Models/AgentBlueprintCreatedDataSessionSetting.swift",
     "Sources/WorkOS/Models/AgentBlueprintDeleted.swift",
     "Sources/WorkOS/Models/AgentBlueprintDeletedData.swift",
+    "Sources/WorkOS/Models/AgentBlueprintInvocableAs.swift",
     "Sources/WorkOS/Models/AgentBlueprintInvocableBy.swift",
+    "Sources/WorkOS/Models/AgentBlueprintScopedPermission.swift",
     "Sources/WorkOS/Models/AgentBlueprintSessionSetting.swift",
     "Sources/WorkOS/Models/AgentBlueprintUpdated.swift",
     "Sources/WorkOS/Models/AgentBlueprintUpdatedData.swift",
+    "Sources/WorkOS/Models/AgentBlueprintUpdatedDataInvocableAs.swift",
     "Sources/WorkOS/Models/AgentBlueprintUpdatedDataInvocableBy.swift",
+    "Sources/WorkOS/Models/AgentBlueprintUpdatedDataScopedPermission.swift",
     "Sources/WorkOS/Models/AgentBlueprintUpdatedDataSessionSetting.swift",
     "Sources/WorkOS/Models/AgentBlueprintsCreateRequest.swift",
+    "Sources/WorkOS/Models/AgentBlueprintsCreateRequestInvocableAs.swift",
     "Sources/WorkOS/Models/AgentBlueprintsCreateRequestInvocableBy.swift",
+    "Sources/WorkOS/Models/AgentBlueprintsCreateRequestPermission.swift",
     "Sources/WorkOS/Models/AgentBlueprintsCreateRequestSessionSetting.swift",
     "Sources/WorkOS/Models/AgentBlueprintsTokenMintTokenRequest.swift",
     "Sources/WorkOS/Models/AgentBlueprintsTokenValidateTokenRequest.swift",
     "Sources/WorkOS/Models/AgentBlueprintsUpdateRequest.swift",
+    "Sources/WorkOS/Models/AgentBlueprintsUpdateRequestInvocableAs.swift",
     "Sources/WorkOS/Models/AgentBlueprintsUpdateRequestInvocableBy.swift",
+    "Sources/WorkOS/Models/AgentBlueprintsUpdateRequestPermission.swift",
     "Sources/WorkOS/Models/AgentBlueprintsUpdateRequestSessionSetting.swift",
     "Sources/WorkOS/Models/AgentCredentialValidation.swift",
     "Sources/WorkOS/Models/AgentInstance.swift",
@@ -246,10 +325,12 @@
     "Sources/WorkOS/Models/AgentRegistrationRevokedData.swift",
     "Sources/WorkOS/Models/AgentToken.swift",
     "Sources/WorkOS/Models/AgentTokenValidation.swift",
+    "Sources/WorkOS/Models/AlreadyClaimedErrorBody.swift",
     "Sources/WorkOS/Models/ApiKey.swift",
     "Sources/WorkOS/Models/ApiKeyCreated.swift",
     "Sources/WorkOS/Models/ApiKeyCreatedData.swift",
     "Sources/WorkOS/Models/ApiKeyCreatedDataOwner.swift",
+    "Sources/WorkOS/Models/ApiKeyDataIntegrationVendedCredential.swift",
     "Sources/WorkOS/Models/ApiKeyInstallation.swift",
     "Sources/WorkOS/Models/ApiKeyOwner.swift",
     "Sources/WorkOS/Models/ApiKeyRevoked.swift",
@@ -260,7 +341,13 @@
     "Sources/WorkOS/Models/ApiKeyUpdatedDataOwner.swift",
     "Sources/WorkOS/Models/ApiKeyUpdatedDataPreviousAttribute.swift",
     "Sources/WorkOS/Models/ApiKeyValidationResponse.swift",
+    "Sources/WorkOS/Models/ApplicationConsentRequiredErrorBody.swift",
     "Sources/WorkOS/Models/ApplicationCredentialsListItem.swift",
+    "Sources/WorkOS/Models/ApplicationTokenExchangeFailed.swift",
+    "Sources/WorkOS/Models/ApplicationTokenExchangeFailedData.swift",
+    "Sources/WorkOS/Models/ApplicationTokenExchangeFailedDataError.swift",
+    "Sources/WorkOS/Models/ApplicationTokenExchangeSucceeded.swift",
+    "Sources/WorkOS/Models/ApplicationTokenExchangeSucceededData.swift",
     "Sources/WorkOS/Models/AssignRole.swift",
     "Sources/WorkOS/Models/AuditLogAction.swift",
     "Sources/WorkOS/Models/AuditLogConfiguration.swift",
@@ -281,6 +368,7 @@
     "Sources/WorkOS/Models/AuditLogSchemaTargetInput.swift",
     "Sources/WorkOS/Models/AuditLogsRetention.swift",
     "Sources/WorkOS/Models/AuthMethodMismatchError.swift",
+    "Sources/WorkOS/Models/AuthMethodMismatchErrorBody.swift",
     "Sources/WorkOS/Models/AuthenticateResponse.swift",
     "Sources/WorkOS/Models/AuthenticateResponseImpersonator.swift",
     "Sources/WorkOS/Models/AuthenticateResponseOAuthToken.swift",
@@ -304,6 +392,8 @@
     "Sources/WorkOS/Models/AuthenticationMagicAuthFailedDataError.swift",
     "Sources/WorkOS/Models/AuthenticationMagicAuthSucceeded.swift",
     "Sources/WorkOS/Models/AuthenticationMagicAuthSucceededData.swift",
+    "Sources/WorkOS/Models/AuthenticationMethodNotAllowedErrorBody.swift",
+    "Sources/WorkOS/Models/AuthenticationMethodNotAllowedOAuthErrorBody.swift",
     "Sources/WorkOS/Models/AuthenticationMfaFailed.swift",
     "Sources/WorkOS/Models/AuthenticationMfaFailedData.swift",
     "Sources/WorkOS/Models/AuthenticationMfaFailedDataError.swift",
@@ -345,21 +435,29 @@
     "Sources/WorkOS/Models/AuthkitOAuthResource.swift",
     "Sources/WorkOS/Models/AuthorizationCheck.swift",
     "Sources/WorkOS/Models/AuthorizationCodeSessionAuthenticateRequest.swift",
+    "Sources/WorkOS/Models/AuthorizationPendingOAuthErrorBody.swift",
     "Sources/WorkOS/Models/AuthorizationPermission.swift",
     "Sources/WorkOS/Models/AuthorizationPermissionList.swift",
     "Sources/WorkOS/Models/AuthorizationPermissionListListMetadata.swift",
     "Sources/WorkOS/Models/AuthorizationResource.swift",
     "Sources/WorkOS/Models/AuthorizationResourceList.swift",
     "Sources/WorkOS/Models/AuthorizationResourceListListMetadata.swift",
+    "Sources/WorkOS/Models/AuthorizationUrlNotFoundErrorBody.swift",
+    "Sources/WorkOS/Models/AuthorizationUrlRequestErrorBody.swift",
     "Sources/WorkOS/Models/AuthorizedConnectApplicationList.swift",
     "Sources/WorkOS/Models/AuthorizedConnectApplicationListData.swift",
     "Sources/WorkOS/Models/AuthorizedConnectApplicationListListMetadata.swift",
+    "Sources/WorkOS/Models/BlockedTld.swift",
+    "Sources/WorkOS/Models/BotDetection.swift",
+    "Sources/WorkOS/Models/BruteForceAttack.swift",
     "Sources/WorkOS/Models/ChallengeAuthenticationFactor.swift",
     "Sources/WorkOS/Models/CheckAuthorization.swift",
     "Sources/WorkOS/Models/ClaimViewResponse.swift",
     "Sources/WorkOS/Models/ClaimViewResponseOrganization.swift",
     "Sources/WorkOS/Models/ClientApiToken.swift",
     "Sources/WorkOS/Models/ClientApiTokenResponse.swift",
+    "Sources/WorkOS/Models/ClientCredentialsDataIntegrationVendedCredential.swift",
+    "Sources/WorkOS/Models/CodeChallengeNotFoundErrorBody.swift",
     "Sources/WorkOS/Models/ConfigureDataIntegrationBody.swift",
     "Sources/WorkOS/Models/ConfirmEmailChange.swift",
     "Sources/WorkOS/Models/ConnectApplication.swift",
@@ -371,16 +469,22 @@
     "Sources/WorkOS/Models/ConnectApplicationRedirectUri.swift",
     "Sources/WorkOS/Models/ConnectedAccount.swift",
     "Sources/WorkOS/Models/ConnectedAccountInput.swift",
+    "Sources/WorkOS/Models/ConnectedAccountLimitReachedErrorBody.swift",
+    "Sources/WorkOS/Models/ConnectedAccountWarning.swift",
     "Sources/WorkOS/Models/Connection.swift",
     "Sources/WorkOS/Models/ConnectionActivated.swift",
     "Sources/WorkOS/Models/ConnectionActivatedData.swift",
     "Sources/WorkOS/Models/ConnectionActivatedDataDomain.swift",
+    "Sources/WorkOS/Models/ConnectionCouldNotBeVerifiedErrorBody.swift",
+    "Sources/WorkOS/Models/ConnectionCreationConflictErrorBody.swift",
+    "Sources/WorkOS/Models/ConnectionCreationNotFoundErrorBody.swift",
     "Sources/WorkOS/Models/ConnectionDeactivated.swift",
     "Sources/WorkOS/Models/ConnectionDeactivatedData.swift",
     "Sources/WorkOS/Models/ConnectionDeactivatedDataDomain.swift",
     "Sources/WorkOS/Models/ConnectionDeleted.swift",
     "Sources/WorkOS/Models/ConnectionDeletedData.swift",
     "Sources/WorkOS/Models/ConnectionDomain.swift",
+    "Sources/WorkOS/Models/ConnectionFinishErrorBody.swift",
     "Sources/WorkOS/Models/ConnectionList.swift",
     "Sources/WorkOS/Models/ConnectionListListMetadata.swift",
     "Sources/WorkOS/Models/ConnectionSAMLCertificateRenewalRequired.swift",
@@ -391,11 +495,17 @@
     "Sources/WorkOS/Models/ConnectionSAMLCertificateRenewedData.swift",
     "Sources/WorkOS/Models/ConnectionSAMLCertificateRenewedDataCertificate.swift",
     "Sources/WorkOS/Models/ConnectionSAMLCertificateRenewedDataConnection.swift",
+    "Sources/WorkOS/Models/ConnectionSAMLCertificateReplaced.swift",
+    "Sources/WorkOS/Models/ConnectionSAMLCertificateReplacedData.swift",
+    "Sources/WorkOS/Models/ConnectionSAMLCertificateReplacedDataCertificate.swift",
+    "Sources/WorkOS/Models/ConnectionSAMLCertificateReplacedDataConnection.swift",
+    "Sources/WorkOS/Models/ConnectionTypeNotUpdatableErrorBody.swift",
     "Sources/WorkOS/Models/CorsOriginResponse.swift",
     "Sources/WorkOS/Models/CreateApplicationSecret.swift",
     "Sources/WorkOS/Models/CreateAuthkitOAuthResource.swift",
     "Sources/WorkOS/Models/CreateAuthorizationPermission.swift",
     "Sources/WorkOS/Models/CreateAuthorizationResource.swift",
+    "Sources/WorkOS/Models/CreateConnectedAccount.swift",
     "Sources/WorkOS/Models/CreateConnection.swift",
     "Sources/WorkOS/Models/CreateConnectionAttributeMaps.swift",
     "Sources/WorkOS/Models/CreateConnectionKeyPair.swift",
@@ -415,6 +525,7 @@
     "Sources/WorkOS/Models/CreateOAuthApplication.swift",
     "Sources/WorkOS/Models/CreateObjectRequest.swift",
     "Sources/WorkOS/Models/CreateOrganizationApiKey.swift",
+    "Sources/WorkOS/Models/CreateOrganizationConnectedAccount.swift",
     "Sources/WorkOS/Models/CreateOrganizationDomain.swift",
     "Sources/WorkOS/Models/CreateOrganizationRole.swift",
     "Sources/WorkOS/Models/CreatePasswordReset.swift",
@@ -430,9 +541,13 @@
     "Sources/WorkOS/Models/CreateWaitlistEntry.swift",
     "Sources/WorkOS/Models/CreateWebhookEndpoint.swift",
     "Sources/WorkOS/Models/CustomProviderDefinition.swift",
+    "Sources/WorkOS/Models/DailyQuotaExceededErrorBody.swift",
     "Sources/WorkOS/Models/DataIntegration.swift",
     "Sources/WorkOS/Models/DataIntegrationAccessTokenResponse.swift",
     "Sources/WorkOS/Models/DataIntegrationAccessTokenResponseAccessToken.swift",
+    "Sources/WorkOS/Models/DataIntegrationAccessTokenResponseWithAccessToken.swift",
+    "Sources/WorkOS/Models/DataIntegrationAccessTokenResponseWithAccessTokenAccessToken.swift",
+    "Sources/WorkOS/Models/DataIntegrationAccessTokenResponseWithError.swift",
     "Sources/WorkOS/Models/DataIntegrationAuthorizeUrlResponse.swift",
     "Sources/WorkOS/Models/DataIntegrationConfigurationListResponse.swift",
     "Sources/WorkOS/Models/DataIntegrationConfigurationResponse.swift",
@@ -440,16 +555,23 @@
     "Sources/WorkOS/Models/DataIntegrationCredentials.swift",
     "Sources/WorkOS/Models/DataIntegrationCredentialsInput.swift",
     "Sources/WorkOS/Models/DataIntegrationCredentialsResponse.swift",
-    "Sources/WorkOS/Models/DataIntegrationCredentialsResponseCredential.swift",
+    "Sources/WorkOS/Models/DataIntegrationCredentialsResponseWithCredential.swift",
+    "Sources/WorkOS/Models/DataIntegrationCredentialsResponseWithError.swift",
     "Sources/WorkOS/Models/DataIntegrationCustomProvider.swift",
+    "Sources/WorkOS/Models/DataIntegrationFinishConnectionResponse.swift",
     "Sources/WorkOS/Models/DataIntegrationInstallation.swift",
     "Sources/WorkOS/Models/DataIntegrationList.swift",
     "Sources/WorkOS/Models/DataIntegrationListListMetadata.swift",
+    "Sources/WorkOS/Models/DataIntegrationVendedCredential.swift",
+    "Sources/WorkOS/Models/DataIntegrationsCreateApiKeyConnectionRequest.swift",
+    "Sources/WorkOS/Models/DataIntegrationsCreateClientCredentialsConnectionRequest.swift",
+    "Sources/WorkOS/Models/DataIntegrationsFinishConnectionRequest.swift",
     "Sources/WorkOS/Models/DataIntegrationsGetDataIntegrationAuthorizeUrlRequest.swift",
     "Sources/WorkOS/Models/DataIntegrationsGetUserTokenRequest.swift",
     "Sources/WorkOS/Models/DataIntegrationsListResponse.swift",
     "Sources/WorkOS/Models/DataIntegrationsListResponseData.swift",
     "Sources/WorkOS/Models/DataIntegrationsListResponseDataConnectedAccount.swift",
+    "Sources/WorkOS/Models/DataIntegrationsListResponseDataConnectedAccountWarning.swift",
     "Sources/WorkOS/Models/DataIntegrationsUpsertApiKeyRequest.swift",
     "Sources/WorkOS/Models/DataIntegrationsUpsertClientCredentialsRequest.swift",
     "Sources/WorkOS/Models/DataIntegrationsVendCredentialsRequest.swift",
@@ -467,12 +589,15 @@
     "Sources/WorkOS/Models/DirectoryListListMetadata.swift",
     "Sources/WorkOS/Models/DirectoryMetadata.swift",
     "Sources/WorkOS/Models/DirectoryMetadataUser.swift",
+    "Sources/WorkOS/Models/DirectorySyncRateLimitError.swift",
+    "Sources/WorkOS/Models/DirectorySyncResponse.swift",
     "Sources/WorkOS/Models/DirectoryUser.swift",
     "Sources/WorkOS/Models/DirectoryUserEmail.swift",
     "Sources/WorkOS/Models/DirectoryUserList.swift",
     "Sources/WorkOS/Models/DirectoryUserListListMetadata.swift",
     "Sources/WorkOS/Models/DirectoryUserWithGroups.swift",
     "Sources/WorkOS/Models/DirectoryUserWithGroupsEmail.swift",
+    "Sources/WorkOS/Models/DomainProtections.swift",
     "Sources/WorkOS/Models/DsyncActivated.swift",
     "Sources/WorkOS/Models/DsyncActivatedData.swift",
     "Sources/WorkOS/Models/DsyncActivatedDataDomain.swift",
@@ -495,15 +620,39 @@
     "Sources/WorkOS/Models/DsyncUserUpdated.swift",
     "Sources/WorkOS/Models/DsyncUserUpdatedData.swift",
     "Sources/WorkOS/Models/DsyncUserUpdatedDataEmail.swift",
+    "Sources/WorkOS/Models/EmailAlreadyInUseErrorBody.swift",
+    "Sources/WorkOS/Models/EmailAlreadyVerifiedErrorBody.swift",
     "Sources/WorkOS/Models/EmailChange.swift",
     "Sources/WorkOS/Models/EmailChangeConfirmation.swift",
     "Sources/WorkOS/Models/EmailChangeConfirmationUser.swift",
+    "Sources/WorkOS/Models/EmailChangeNotAllowedErrorBody.swift",
+    "Sources/WorkOS/Models/EmailCompletionRequiredErrorBodyWithEmailCompletionToken.swift",
     "Sources/WorkOS/Models/EmailCompletionSessionAuthenticateRequest.swift",
+    "Sources/WorkOS/Models/EmailDomainNotDeliverableErrorBody.swift",
+    "Sources/WorkOS/Models/EmailNotAvailableErrorBody.swift",
+    "Sources/WorkOS/Models/EmailPasswordAuthDisabledErrorBody.swift",
     "Sources/WorkOS/Models/EmailVerification.swift",
     "Sources/WorkOS/Models/EmailVerificationCodeSessionAuthenticateRequest.swift",
     "Sources/WorkOS/Models/EmailVerificationCreated.swift",
     "Sources/WorkOS/Models/EmailVerificationCreatedData.swift",
+    "Sources/WorkOS/Models/EmailVerificationRequiredErrorBody.swift",
     "Sources/WorkOS/Models/EnrollUserAuthenticationFactor.swift",
+    "Sources/WorkOS/Models/EntityNotFoundErrorBody.swift",
+    "Sources/WorkOS/Models/EntityNotFoundErrorBodyWithEntityId.swift",
+    "Sources/WorkOS/Models/EntityNotFoundErrorBodyWithIdsList.swift",
+    "Sources/WorkOS/Models/ErrorBody.swift",
+    "Sources/WorkOS/Models/ErrorBodyWithCode.swift",
+    "Sources/WorkOS/Models/ErrorBodyWithCodeErrors.swift",
+    "Sources/WorkOS/Models/ErrorBodyWithCodeFieldError.swift",
+    "Sources/WorkOS/Models/ErrorBodyWithCodeFieldErrors.swift",
+    "Sources/WorkOS/Models/ErrorBodyWithCodeInstancePathError.swift",
+    "Sources/WorkOS/Models/ErrorBodyWithCodeInstancePathErrors.swift",
+    "Sources/WorkOS/Models/ErrorBodyWithCodeStatusCode.swift",
+    "Sources/WorkOS/Models/ErrorBodyWithConstraintsPropertyError.swift",
+    "Sources/WorkOS/Models/ErrorBodyWithConstraintsPropertyErrors.swift",
+    "Sources/WorkOS/Models/ErrorBodyWithError.swift",
+    "Sources/WorkOS/Models/ErrorBodyWithErrorMessageList.swift",
+    "Sources/WorkOS/Models/ErrorBodyWithMessageOrMessageList.swift",
     "Sources/WorkOS/Models/ErrorResponse.swift",
     "Sources/WorkOS/Models/EventContext.swift",
     "Sources/WorkOS/Models/EventContextActor.swift",
@@ -512,9 +661,48 @@
     "Sources/WorkOS/Models/EventListListMetadata.swift",
     "Sources/WorkOS/Models/EventSchema.swift",
     "Sources/WorkOS/Models/ExpireApiKey.swift",
+    "Sources/WorkOS/Models/ExpiredTokenOAuthErrorBody.swift",
     "Sources/WorkOS/Models/ExternalAuthCompleteResponse.swift",
+    "Sources/WorkOS/Models/ExternalAuthSessionAlreadyCompletedErrorBody.swift",
+    "Sources/WorkOS/Models/ExternalIdAlreadyUsedErrorBody.swift",
+    "Sources/WorkOS/Models/ExtraAttributesRequiredOAuthErrorBody.swift",
     "Sources/WorkOS/Models/FeatureFlag.swift",
     "Sources/WorkOS/Models/FeatureFlagOwner.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagCreated.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagCreatedContext.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagCreatedContextActor.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagCreatedData.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagCreatedDataOwner.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagDeleted.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagDeletedContext.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagDeletedContextActor.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagDeletedData.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagDeletedDataOwner.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagRuleCreated.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagRuleCreatedContext.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagRuleCreatedContextActor.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagRuleDeleted.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagRuleDeletedContext.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagRuleDeletedContextActor.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagRuleUpdated.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagRuleUpdatedContext.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagRuleUpdatedContextActor.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagRuleUpdatedContextPreviousAttribute.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagRuleUpdatedContextPreviousAttributeData.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagTargetCreated.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagTargetCreatedContext.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagTargetCreatedContextActor.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagTargetDeleted.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagTargetDeletedContext.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagTargetDeletedContextActor.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagUpdated.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagUpdatedContext.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagUpdatedContextActor.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagUpdatedContextPreviousAttribute.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagUpdatedContextPreviousAttributeData.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagUpdatedContextPreviousAttributeDataOwner.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagUpdatedData.swift",
+    "Sources/WorkOS/Models/FeatureFlagsFlagUpdatedDataOwner.swift",
     "Sources/WorkOS/Models/Flag.swift",
     "Sources/WorkOS/Models/FlagCreated.swift",
     "Sources/WorkOS/Models/FlagCreatedContext.swift",
@@ -529,6 +717,7 @@
     "Sources/WorkOS/Models/FlagList.swift",
     "Sources/WorkOS/Models/FlagListListMetadata.swift",
     "Sources/WorkOS/Models/FlagOwner.swift",
+    "Sources/WorkOS/Models/FlagRule.swift",
     "Sources/WorkOS/Models/FlagRuleUpdated.swift",
     "Sources/WorkOS/Models/FlagRuleUpdatedContext.swift",
     "Sources/WorkOS/Models/FlagRuleUpdatedContextActor.swift",
@@ -543,11 +732,15 @@
     "Sources/WorkOS/Models/FlagRuleUpdatedContextPreviousAttributeData.swift",
     "Sources/WorkOS/Models/FlagRuleUpdatedData.swift",
     "Sources/WorkOS/Models/FlagRuleUpdatedDataOwner.swift",
+    "Sources/WorkOS/Models/FlagTarget.swift",
+    "Sources/WorkOS/Models/FlagTargetWithRuleId.swift",
+    "Sources/WorkOS/Models/FlagTargetWithValueType.swift",
     "Sources/WorkOS/Models/FlagUpdated.swift",
     "Sources/WorkOS/Models/FlagUpdatedContext.swift",
     "Sources/WorkOS/Models/FlagUpdatedContextActor.swift",
     "Sources/WorkOS/Models/FlagUpdatedContextPreviousAttribute.swift",
     "Sources/WorkOS/Models/FlagUpdatedContextPreviousAttributeData.swift",
+    "Sources/WorkOS/Models/FlagUpdatedContextPreviousAttributeDataOwner.swift",
     "Sources/WorkOS/Models/FlagUpdatedData.swift",
     "Sources/WorkOS/Models/FlagUpdatedDataOwner.swift",
     "Sources/WorkOS/Models/GenerateLink.swift",
@@ -564,16 +757,49 @@
     "Sources/WorkOS/Models/GroupRoleAssignmentList.swift",
     "Sources/WorkOS/Models/GroupRoleAssignmentResource.swift",
     "Sources/WorkOS/Models/GroupUpdated.swift",
+    "Sources/WorkOS/Models/IdpMetadataFetchFailedErrorBody.swift",
+    "Sources/WorkOS/Models/ImpossibleTravel.swift",
+    "Sources/WorkOS/Models/InvalidClientOAuthErrorBody.swift",
+    "Sources/WorkOS/Models/InvalidConnectionOAuthErrorBody.swift",
+    "Sources/WorkOS/Models/InvalidCredentialsErrorBody.swift",
+    "Sources/WorkOS/Models/InvalidEmailErrorBody.swift",
+    "Sources/WorkOS/Models/InvalidGrantOAuthErrorBody.swift",
+    "Sources/WorkOS/Models/InvalidIdpSSOUrlErrorBody.swift",
+    "Sources/WorkOS/Models/InvalidLinkAuthorizationCodeOAuthErrorBody.swift",
+    "Sources/WorkOS/Models/InvalidLocaleErrorBody.swift",
+    "Sources/WorkOS/Models/InvalidMetadataErrorBody.swift",
+    "Sources/WorkOS/Models/InvalidOneTimeCodeErrorBody.swift",
+    "Sources/WorkOS/Models/InvalidOrganizationIdErrorBody.swift",
+    "Sources/WorkOS/Models/InvalidOrganizationMembershipErrorBody.swift",
+    "Sources/WorkOS/Models/InvalidPasswordHashErrorBody.swift",
+    "Sources/WorkOS/Models/InvalidPendingAuthenticationTokenErrorBody.swift",
+    "Sources/WorkOS/Models/InvalidProfileOAuthErrorBody.swift",
+    "Sources/WorkOS/Models/InvalidRefreshTokenErrorBody.swift",
+    "Sources/WorkOS/Models/InvalidRequestOAuthErrorBody.swift",
+    "Sources/WorkOS/Models/InvalidRequestParametersErrorBody.swift",
+    "Sources/WorkOS/Models/InvalidRequestParametersErrorBodyWithErrors.swift",
+    "Sources/WorkOS/Models/InvalidRoleErrorBody.swift",
+    "Sources/WorkOS/Models/InvalidUrlErrorBody.swift",
     "Sources/WorkOS/Models/Invitation.swift",
     "Sources/WorkOS/Models/InvitationAccepted.swift",
     "Sources/WorkOS/Models/InvitationAcceptedData.swift",
+    "Sources/WorkOS/Models/InvitationCannotBeUsedForEmailOAuthErrorBody.swift",
     "Sources/WorkOS/Models/InvitationCreated.swift",
     "Sources/WorkOS/Models/InvitationCreatedData.swift",
+    "Sources/WorkOS/Models/InvitationInvalidOAuthErrorBody.swift",
     "Sources/WorkOS/Models/InvitationResent.swift",
     "Sources/WorkOS/Models/InvitationResentData.swift",
     "Sources/WorkOS/Models/InvitationRevoked.swift",
     "Sources/WorkOS/Models/InvitationRevokedData.swift",
     "Sources/WorkOS/Models/InviteItContact.swift",
+    "Sources/WorkOS/Models/IssuerTrust.swift",
+    "Sources/WorkOS/Models/IssuerTrustCreated.swift",
+    "Sources/WorkOS/Models/IssuerTrustDeleted.swift",
+    "Sources/WorkOS/Models/IssuerTrustList.swift",
+    "Sources/WorkOS/Models/IssuerTrustListListMetadata.swift",
+    "Sources/WorkOS/Models/IssuerTrustUpdated.swift",
+    "Sources/WorkOS/Models/IssuerTrustsCreateRequest.swift",
+    "Sources/WorkOS/Models/IssuerTrustsUpdateRequest.swift",
     "Sources/WorkOS/Models/ItContact.swift",
     "Sources/WorkOS/Models/ItContactList.swift",
     "Sources/WorkOS/Models/ItContactListListMetadata.swift",
@@ -586,13 +812,24 @@
     "Sources/WorkOS/Models/MagicAuthCreated.swift",
     "Sources/WorkOS/Models/MagicAuthCreatedData.swift",
     "Sources/WorkOS/Models/MagicAuthSendMagicAuthCodeAndReturnResponse.swift",
+    "Sources/WorkOS/Models/MfaChallengeErrorBody.swift",
+    "Sources/WorkOS/Models/MfaEnrollmentErrorBody.swift",
+    "Sources/WorkOS/Models/MfaEnrollmentOAuthErrorBody.swift",
     "Sources/WorkOS/Models/MfaTotpSessionAuthenticateRequest.swift",
+    "Sources/WorkOS/Models/MultipleRolesNotEnabledErrorBody.swift",
+    "Sources/WorkOS/Models/MustUseSSOForSelectedOrganizationMessageErrorBody.swift",
     "Sources/WorkOS/Models/NewConnectApplicationSecret.swift",
+    "Sources/WorkOS/Models/NormalizedEmail.swift",
+    "Sources/WorkOS/Models/OAuthDataIntegrationVendedCredential.swift",
+    "Sources/WorkOS/Models/OAuthErrorBody.swift",
     "Sources/WorkOS/Models/ObjectListResponse.swift",
     "Sources/WorkOS/Models/ObjectMetadata.swift",
     "Sources/WorkOS/Models/ObjectSummary.swift",
     "Sources/WorkOS/Models/ObjectVersion.swift",
     "Sources/WorkOS/Models/ObjectWithoutValue.swift",
+    "Sources/WorkOS/Models/OneTimeCodeExpiredErrorBody.swift",
+    "Sources/WorkOS/Models/OneTimeCodePreviouslyUsedErrorBody.swift",
+    "Sources/WorkOS/Models/OneTimeCodeTooManyAttemptsErrorBody.swift",
     "Sources/WorkOS/Models/Organization.swift",
     "Sources/WorkOS/Models/OrganizationApiKey.swift",
     "Sources/WorkOS/Models/OrganizationApiKeyList.swift",
@@ -600,9 +837,12 @@
     "Sources/WorkOS/Models/OrganizationApiKeyOwner.swift",
     "Sources/WorkOS/Models/OrganizationApiKeyWithValue.swift",
     "Sources/WorkOS/Models/OrganizationApiKeyWithValueOwner.swift",
+    "Sources/WorkOS/Models/OrganizationAuthenticationMethodsRequiredOAuthErrorBody.swift",
     "Sources/WorkOS/Models/OrganizationAuthorizedConnectApplicationList.swift",
     "Sources/WorkOS/Models/OrganizationAuthorizedConnectApplicationListData.swift",
     "Sources/WorkOS/Models/OrganizationAuthorizedConnectApplicationListListMetadata.swift",
+    "Sources/WorkOS/Models/OrganizationConnectedAccount.swift",
+    "Sources/WorkOS/Models/OrganizationConnectedAccountImportErrorBody.swift",
     "Sources/WorkOS/Models/OrganizationCreated.swift",
     "Sources/WorkOS/Models/OrganizationCreatedData.swift",
     "Sources/WorkOS/Models/OrganizationCreatedDataDomain.swift",
@@ -630,29 +870,43 @@
     "Sources/WorkOS/Models/OrganizationMembershipCreatedData.swift",
     "Sources/WorkOS/Models/OrganizationMembershipDeleted.swift",
     "Sources/WorkOS/Models/OrganizationMembershipDeletedData.swift",
+    "Sources/WorkOS/Models/OrganizationMembershipNotFoundOAuthErrorBody.swift",
     "Sources/WorkOS/Models/OrganizationMembershipUpdated.swift",
     "Sources/WorkOS/Models/OrganizationMembershipUpdatedData.swift",
+    "Sources/WorkOS/Models/OrganizationNotFoundOAuthErrorBody.swift",
     "Sources/WorkOS/Models/OrganizationRoleCreated.swift",
     "Sources/WorkOS/Models/OrganizationRoleCreatedData.swift",
     "Sources/WorkOS/Models/OrganizationRoleDeleted.swift",
     "Sources/WorkOS/Models/OrganizationRoleDeletedData.swift",
     "Sources/WorkOS/Models/OrganizationRoleUpdated.swift",
     "Sources/WorkOS/Models/OrganizationRoleUpdatedData.swift",
+    "Sources/WorkOS/Models/OrganizationSelectionRequiredErrorBody.swift",
+    "Sources/WorkOS/Models/OrganizationSelectionRequiredErrorBodyWithOrganization.swift",
+    "Sources/WorkOS/Models/OrganizationSelectionRequiredErrorBodyWithOrganizations.swift",
     "Sources/WorkOS/Models/OrganizationSelectionSessionAuthenticateRequest.swift",
     "Sources/WorkOS/Models/OrganizationUpdated.swift",
     "Sources/WorkOS/Models/OrganizationUpdatedData.swift",
     "Sources/WorkOS/Models/OrganizationUpdatedDataDomain.swift",
+    "Sources/WorkOS/Models/PasskeyProgressiveEnrollmentErrorBody.swift",
+    "Sources/WorkOS/Models/PasswordAndPasswordHashProvidedErrorBody.swift",
+    "Sources/WorkOS/Models/PasswordAndPasswordHashTypeProvidedErrorBody.swift",
     "Sources/WorkOS/Models/PasswordReset.swift",
     "Sources/WorkOS/Models/PasswordResetCreated.swift",
     "Sources/WorkOS/Models/PasswordResetCreatedData.swift",
     "Sources/WorkOS/Models/PasswordResetSucceeded.swift",
     "Sources/WorkOS/Models/PasswordResetSucceededData.swift",
+    "Sources/WorkOS/Models/PasswordSaltPositionRequiresPasswordHashErrorBody.swift",
     "Sources/WorkOS/Models/PasswordSessionAuthenticateRequest.swift",
+    "Sources/WorkOS/Models/PasswordStrengthErrorErrorBodyWithErrors.swift",
     "Sources/WorkOS/Models/PatchConnection.swift",
     "Sources/WorkOS/Models/PatchConnectionAttributeMaps.swift",
     "Sources/WorkOS/Models/PatchConnectionOidcOptions.swift",
     "Sources/WorkOS/Models/PatchConnectionSAMLOptions.swift",
     "Sources/WorkOS/Models/PatchConnectionStandardAttributes.swift",
+    "Sources/WorkOS/Models/PatchGroupMemberships.swift",
+    "Sources/WorkOS/Models/PatchGroupRoleAssignments.swift",
+    "Sources/WorkOS/Models/PatchRoleAssignmentEntry.swift",
+    "Sources/WorkOS/Models/PatchRoleAssignments.swift",
     "Sources/WorkOS/Models/Permission.swift",
     "Sources/WorkOS/Models/PermissionCreated.swift",
     "Sources/WorkOS/Models/PermissionCreatedData.swift",
@@ -660,30 +914,68 @@
     "Sources/WorkOS/Models/PermissionDeletedData.swift",
     "Sources/WorkOS/Models/PermissionUpdated.swift",
     "Sources/WorkOS/Models/PermissionUpdatedData.swift",
+    "Sources/WorkOS/Models/PhoneNumberRequiredErrorBody.swift",
     "Sources/WorkOS/Models/PipeConnectedAccount.swift",
+    "Sources/WorkOS/Models/PipesAccountConnectionAddFailed.swift",
+    "Sources/WorkOS/Models/PipesAccountConnectionAddFailedData.swift",
+    "Sources/WorkOS/Models/PipesAccountConnectionConnected.swift",
+    "Sources/WorkOS/Models/PipesAccountConnectionConnectionFailed.swift",
+    "Sources/WorkOS/Models/PipesAccountConnectionConnectionFailedData.swift",
+    "Sources/WorkOS/Models/PipesAccountConnectionDisconnected.swift",
+    "Sources/WorkOS/Models/PipesAccountConnectionReauthorizationNeeded.swift",
     "Sources/WorkOS/Models/PipesConnectedAccountConnected.swift",
     "Sources/WorkOS/Models/PipesConnectedAccountConnectionFailed.swift",
     "Sources/WorkOS/Models/PipesConnectedAccountConnectionFailedData.swift",
     "Sources/WorkOS/Models/PipesConnectedAccountDisconnected.swift",
     "Sources/WorkOS/Models/PipesConnectedAccountReauthorizationNeeded.swift",
+    "Sources/WorkOS/Models/PkceNotSupportedOAuthErrorBody.swift",
+    "Sources/WorkOS/Models/PolicyDeniedErrorBody.swift",
     "Sources/WorkOS/Models/PortalLinkResponse.swift",
     "Sources/WorkOS/Models/Profile.swift",
     "Sources/WorkOS/Models/RadarChallenge.swift",
     "Sources/WorkOS/Models/RadarChallengeCreated.swift",
     "Sources/WorkOS/Models/RadarChallengeCreatedData.swift",
+    "Sources/WorkOS/Models/RadarChallengeErrorBody.swift",
+    "Sources/WorkOS/Models/RadarDetection.swift",
+    "Sources/WorkOS/Models/RadarDetectionAllowedBy.swift",
+    "Sources/WorkOS/Models/RadarDetectionBotDetectionDetails.swift",
+    "Sources/WorkOS/Models/RadarDetectionBotDetectionSignal.swift",
+    "Sources/WorkOS/Models/RadarDetectionBruteForceAttackDetails.swift",
+    "Sources/WorkOS/Models/RadarDetectionDomainProtectionsDetails.swift",
+    "Sources/WorkOS/Models/RadarDetectionDomainSignUps.swift",
+    "Sources/WorkOS/Models/RadarDetectionEvidence.swift",
+    "Sources/WorkOS/Models/RadarDetectionEvidenceRestriction.swift",
+    "Sources/WorkOS/Models/RadarDetectionImpossibleTravelDetails.swift",
+    "Sources/WorkOS/Models/RadarDetectionIpSignUps.swift",
+    "Sources/WorkOS/Models/RadarDetectionList.swift",
+    "Sources/WorkOS/Models/RadarDetectionLocation.swift",
+    "Sources/WorkOS/Models/RadarDetectionPreviousAttempt.swift",
+    "Sources/WorkOS/Models/RadarDetectionPreviousAttemptLocation.swift",
+    "Sources/WorkOS/Models/RadarDetectionRepeatSignUpDetails.swift",
+    "Sources/WorkOS/Models/RadarDetectionRepeatSignUpDetailsEmail.swift",
+    "Sources/WorkOS/Models/RadarDetectionRestrictionDetails.swift",
+    "Sources/WorkOS/Models/RadarDetectionRestrictionDetailsList.swift",
+    "Sources/WorkOS/Models/RadarDetectionStaleAccountDetails.swift",
+    "Sources/WorkOS/Models/RadarDetectionUnrecognizedDeviceDetails.swift",
     "Sources/WorkOS/Models/RadarEmailChallengeCodeSessionAuthenticateRequest.swift",
+    "Sources/WorkOS/Models/RadarEmailChallengeErrorBody.swift",
     "Sources/WorkOS/Models/RadarListEntryAlreadyPresentResponse.swift",
+    "Sources/WorkOS/Models/RadarSignUpChallengeErrorBody.swift",
     "Sources/WorkOS/Models/RadarSmsChallengeCodeSessionAuthenticateRequest.swift",
+    "Sources/WorkOS/Models/RadarSmsChallengeErrorBody.swift",
+    "Sources/WorkOS/Models/RadarSmsSignInChallengeErrorBody.swift",
     "Sources/WorkOS/Models/RadarStandaloneAssessRequest.swift",
     "Sources/WorkOS/Models/RadarStandaloneDeleteRadarListEntryRequest.swift",
     "Sources/WorkOS/Models/RadarStandaloneResponse.swift",
     "Sources/WorkOS/Models/RadarStandaloneUpdateRadarAttemptRequest.swift",
     "Sources/WorkOS/Models/RadarStandaloneUpdateRadarListRequest.swift",
+    "Sources/WorkOS/Models/RateLimitExceededErrorBodyWithRetryAfter.swift",
     "Sources/WorkOS/Models/RedirectUri.swift",
     "Sources/WorkOS/Models/RedirectUriInput.swift",
     "Sources/WorkOS/Models/RefreshTokenSessionAuthenticateRequest.swift",
     "Sources/WorkOS/Models/RekeyRequest.swift",
     "Sources/WorkOS/Models/RemoveRole.swift",
+    "Sources/WorkOS/Models/RepeatSignUp.swift",
     "Sources/WorkOS/Models/ReplaceGroupRoleAssignmentEntry.swift",
     "Sources/WorkOS/Models/ReplaceGroupRoleAssignments.swift",
     "Sources/WorkOS/Models/ResendUserInviteOptions.swift",
@@ -696,8 +988,10 @@
     "Sources/WorkOS/Models/ResourceExportDownloadedData.swift",
     "Sources/WorkOS/Models/ResourceExportFailed.swift",
     "Sources/WorkOS/Models/ResourceExportFailedData.swift",
+    "Sources/WorkOS/Models/RevokeLink.swift",
     "Sources/WorkOS/Models/RevokeSession.swift",
     "Sources/WorkOS/Models/Role.swift",
+    "Sources/WorkOS/Models/RoleAssignmentUpdateOverlapErrorBody.swift",
     "Sources/WorkOS/Models/RoleCreated.swift",
     "Sources/WorkOS/Models/RoleCreatedData.swift",
     "Sources/WorkOS/Models/RoleDeleted.swift",
@@ -714,11 +1008,13 @@
     "Sources/WorkOS/Models/SSODeviceAuthorizationRequest.swift",
     "Sources/WorkOS/Models/SSOLogoutAuthorizeRequest.swift",
     "Sources/WorkOS/Models/SSOLogoutAuthorizeResponse.swift",
+    "Sources/WorkOS/Models/SSORequiredOAuthErrorBodyWithConnectionIdsListEmail.swift",
     "Sources/WorkOS/Models/SSOTokenResponse.swift",
     "Sources/WorkOS/Models/SSOTokenResponseOAuthToken.swift",
     "Sources/WorkOS/Models/SendEmailChange.swift",
     "Sources/WorkOS/Models/SendRadarSmsChallenge.swift",
     "Sources/WorkOS/Models/SendRadarSmsChallengeResponse.swift",
+    "Sources/WorkOS/Models/SendVerificationEmail.swift",
     "Sources/WorkOS/Models/SendVerificationEmailResponse.swift",
     "Sources/WorkOS/Models/SessionCreated.swift",
     "Sources/WorkOS/Models/SessionCreatedData.swift",
@@ -727,10 +1023,26 @@
     "Sources/WorkOS/Models/SessionRevokedData.swift",
     "Sources/WorkOS/Models/SessionRevokedDataImpersonator.swift",
     "Sources/WorkOS/Models/SetRolePermissions.swift",
+    "Sources/WorkOS/Models/SignUp.swift",
+    "Sources/WorkOS/Models/SignUpNotAllowedOAuthErrorBody.swift",
     "Sources/WorkOS/Models/SlimRole.swift",
+    "Sources/WorkOS/Models/SlowDownOAuthErrorBody.swift",
+    "Sources/WorkOS/Models/SmsChallengeQuotaReachedErrorBody.swift",
+    "Sources/WorkOS/Models/SmsChallengeRateLimitedErrorBody.swift",
+    "Sources/WorkOS/Models/SmsSignIn.swift",
+    "Sources/WorkOS/Models/StaleAccount.swift",
+    "Sources/WorkOS/Models/SubResourceScopedRoleNotAllowedErrorBodyWithRoleSlug.swift",
     "Sources/WorkOS/Models/Team.swift",
     "Sources/WorkOS/Models/TokenQuery.swift",
+    "Sources/WorkOS/Models/TokenTooBigOAuthErrorBody.swift",
+    "Sources/WorkOS/Models/TooManyFailedVerificationAttemptsErrorBodyWithRetryAfter.swift",
+    "Sources/WorkOS/Models/TooManyRequestsOAuthErrorBody.swift",
+    "Sources/WorkOS/Models/UnauthorizedClientOAuthErrorBody.swift",
+    "Sources/WorkOS/Models/UnauthorizedErrorBody.swift",
+    "Sources/WorkOS/Models/UnrecognizedDevice.swift",
     "Sources/WorkOS/Models/UpdateAuditLogsRetention.swift",
+    "Sources/WorkOS/Models/UpdateAuditLogsRetentionWithRetentionPeriod.swift",
+    "Sources/WorkOS/Models/UpdateAuditLogsRetentionWithRetentionPeriodInDays.swift",
     "Sources/WorkOS/Models/UpdateAuthorizationPermission.swift",
     "Sources/WorkOS/Models/UpdateAuthorizationResource.swift",
     "Sources/WorkOS/Models/UpdateCustomProviderDefinition.swift",
@@ -744,6 +1056,8 @@
     "Sources/WorkOS/Models/UpdateRole.swift",
     "Sources/WorkOS/Models/UpdateUser.swift",
     "Sources/WorkOS/Models/UpdateUserOrganizationMembership.swift",
+    "Sources/WorkOS/Models/UpdateUserOrganizationMembershipWithRoleSlug.swift",
+    "Sources/WorkOS/Models/UpdateUserOrganizationMembershipWithRoleSlugs.swift",
     "Sources/WorkOS/Models/UpdateWebhookEndpoint.swift",
     "Sources/WorkOS/Models/User.swift",
     "Sources/WorkOS/Models/UserApiKey.swift",
@@ -758,10 +1072,13 @@
     "Sources/WorkOS/Models/UserAuthenticationFactorEnrollResponse.swift",
     "Sources/WorkOS/Models/UserAuthenticationFactorList.swift",
     "Sources/WorkOS/Models/UserAuthenticationFactorListListMetadata.swift",
+    "Sources/WorkOS/Models/UserConnectedAccountImportErrorBody.swift",
     "Sources/WorkOS/Models/UserConsentOption.swift",
     "Sources/WorkOS/Models/UserConsentOptionChoice.swift",
+    "Sources/WorkOS/Models/UserConsentOptionsNotSupportedErrorBody.swift",
     "Sources/WorkOS/Models/UserCreateResponse.swift",
     "Sources/WorkOS/Models/UserCreated.swift",
+    "Sources/WorkOS/Models/UserCreationErrorErrorBodyWithErrors.swift",
     "Sources/WorkOS/Models/UserDeleted.swift",
     "Sources/WorkOS/Models/UserIdentitiesGetItem.swift",
     "Sources/WorkOS/Models/UserInvite.swift",
@@ -770,6 +1087,7 @@
     "Sources/WorkOS/Models/UserList.swift",
     "Sources/WorkOS/Models/UserListListMetadata.swift",
     "Sources/WorkOS/Models/UserManagementLoginRequest.swift",
+    "Sources/WorkOS/Models/UserMismatchErrorBody.swift",
     "Sources/WorkOS/Models/UserObject.swift",
     "Sources/WorkOS/Models/UserOrganizationMembership.swift",
     "Sources/WorkOS/Models/UserOrganizationMembershipBaseList.swift",
@@ -782,6 +1100,7 @@
     "Sources/WorkOS/Models/UserRoleAssignmentListListMetadata.swift",
     "Sources/WorkOS/Models/UserRoleAssignmentResource.swift",
     "Sources/WorkOS/Models/UserRoleAssignmentSource.swift",
+    "Sources/WorkOS/Models/UserRoleAssignmentSourceGroup.swift",
     "Sources/WorkOS/Models/UserSessionsImpersonator.swift",
     "Sources/WorkOS/Models/UserSessionsListItem.swift",
     "Sources/WorkOS/Models/UserUpdated.swift",
@@ -802,6 +1121,8 @@
     "Sources/WorkOS/Models/VaultDekDecryptedData.swift",
     "Sources/WorkOS/Models/VaultDekRead.swift",
     "Sources/WorkOS/Models/VaultDekReadData.swift",
+    "Sources/WorkOS/Models/VaultDekRekeyed.swift",
+    "Sources/WorkOS/Models/VaultDekRekeyedData.swift",
     "Sources/WorkOS/Models/VaultKekCreated.swift",
     "Sources/WorkOS/Models/VaultKekCreatedData.swift",
     "Sources/WorkOS/Models/VaultKekDeleted.swift",
@@ -811,11 +1132,14 @@
     "Sources/WorkOS/Models/VaultNamesListed.swift",
     "Sources/WorkOS/Models/VaultNamesListedData.swift",
     "Sources/WorkOS/Models/VaultObject.swift",
+    "Sources/WorkOS/Models/VerificationIdRequiredErrorBody.swift",
     "Sources/WorkOS/Models/VerifyEmailAddress.swift",
     "Sources/WorkOS/Models/VerifyEmailResponse.swift",
     "Sources/WorkOS/Models/VersionListResponse.swift",
     "Sources/WorkOS/Models/Waitlist.swift",
     "Sources/WorkOS/Models/WaitlistEntry.swift",
+    "Sources/WorkOS/Models/WaitlistListResponse.swift",
+    "Sources/WorkOS/Models/WaitlistListResponseListMetadata.swift",
     "Sources/WorkOS/Models/WaitlistUser.swift",
     "Sources/WorkOS/Models/WaitlistUserApproved.swift",
     "Sources/WorkOS/Models/WaitlistUserCreated.swift",
@@ -840,6 +1164,7 @@
     "Sources/WorkOS/Resources/OrganizationDomains.swift",
     "Sources/WorkOS/Resources/OrganizationMembershipResource.swift",
     "Sources/WorkOS/Resources/Organizations.swift",
+    "Sources/WorkOS/Resources/OrganizationsIssuerTrusts.swift",
     "Sources/WorkOS/Resources/Pipes.swift",
     "Sources/WorkOS/Resources/PipesProvider.swift",
     "Sources/WorkOS/Resources/PlatformTeams.swift",
@@ -864,6 +1189,7 @@
     "Tests/WorkOSTests/MultiFactorAuthTests.swift",
     "Tests/WorkOSTests/OrganizationDomainsTests.swift",
     "Tests/WorkOSTests/OrganizationMembershipTests.swift",
+    "Tests/WorkOSTests/OrganizationsIssuerTrustsTests.swift",
     "Tests/WorkOSTests/OrganizationsTests.swift",
     "Tests/WorkOSTests/PipesProviderTests.swift",
     "Tests/WorkOSTests/PipesTests.swift",
@@ -876,6 +1202,34 @@
     "Tests/WorkOSTests/WidgetsTests.swift"
   ],
   "operations": {
+    "GET /agents/blueprints": {
+      "sdkMethod": "listBlueprints",
+      "service": "agents"
+    },
+    "POST /agents/blueprints": {
+      "sdkMethod": "createBlueprint",
+      "service": "agents"
+    },
+    "GET /agents/blueprints/{agent_blueprint_id}": {
+      "sdkMethod": "getBlueprint",
+      "service": "agents"
+    },
+    "PATCH /agents/blueprints/{agent_blueprint_id}": {
+      "sdkMethod": "updateBlueprint",
+      "service": "agents"
+    },
+    "DELETE /agents/blueprints/{agent_blueprint_id}": {
+      "sdkMethod": "deleteBlueprint",
+      "service": "agents"
+    },
+    "POST /agents/blueprints/{agent_blueprint_id}/tokens": {
+      "sdkMethod": "createBlueprintToken",
+      "service": "agents"
+    },
+    "POST /agents/blueprints/{agent_blueprint_id}/tokens/validate": {
+      "sdkMethod": "validateBlueprintToken",
+      "service": "agents"
+    },
     "PATCH /agents/claims/attempts": {
       "sdkMethod": "updateAttempts",
       "service": "agents"
@@ -886,6 +1240,34 @@
     },
     "GET /agents/registrations/{id}": {
       "sdkMethod": "getRegistration",
+      "service": "agents"
+    },
+    "POST /agents/registrations/{id}/revoke": {
+      "sdkMethod": "revokeRegistration",
+      "service": "agents"
+    },
+    "GET /agents/instances": {
+      "sdkMethod": "listInstances",
+      "service": "agents"
+    },
+    "GET /agents/instances/{agent_instance_id}": {
+      "sdkMethod": "getInstance",
+      "service": "agents"
+    },
+    "DELETE /agents/instances/{agent_instance_id}": {
+      "sdkMethod": "deleteInstance",
+      "service": "agents"
+    },
+    "GET /agents/sessions": {
+      "sdkMethod": "listSessions",
+      "service": "agents"
+    },
+    "GET /agents/sessions/{agent_instance_session_id}": {
+      "sdkMethod": "getSession",
+      "service": "agents"
+    },
+    "POST /agents/sessions/{agent_instance_session_id}/revoke": {
+      "sdkMethod": "revokeSession",
       "service": "agents"
     },
     "POST /auth/challenges/{id}/verify": {
@@ -970,6 +1352,10 @@
       "sdkMethod": "updateGroupRoleAssignments",
       "service": "authorization"
     },
+    "PATCH /authorization/groups/{group_id}/role_assignments": {
+      "sdkMethod": "patchGroupRoleAssignments",
+      "service": "authorization"
+    },
     "DELETE /authorization/groups/{group_id}/role_assignments": {
       "sdkMethod": "deleteGroupRoleAssignments",
       "service": "authorization"
@@ -1004,6 +1390,10 @@
     },
     "POST /authorization/organization_memberships/{organization_membership_id}/role_assignments": {
       "sdkMethod": "assignRole",
+      "service": "authorization"
+    },
+    "PATCH /authorization/organization_memberships/{organization_membership_id}/role_assignments": {
+      "sdkMethod": "updateRoleAssignments",
       "service": "authorization"
     },
     "DELETE /authorization/organization_memberships/{organization_membership_id}/role_assignments": {
@@ -1146,8 +1536,52 @@
       "sdkMethod": "listConnections",
       "service": "sso"
     },
+    "POST /connections": {
+      "sdkMethod": "createConnection",
+      "service": "sso"
+    },
+    "GET /connections/{connectionId}/saml_idp_signing_certs": {
+      "sdkMethod": "listConnectionSAMLIdpSigningCerts",
+      "service": "sso"
+    },
+    "POST /connections/{connectionId}/saml_idp_signing_certs": {
+      "sdkMethod": "createConnectionSAMLIdpSigningCert",
+      "service": "sso"
+    },
+    "DELETE /connections/{connectionId}/saml_idp_signing_certs/{certificateId}": {
+      "sdkMethod": "deleteConnectionSAMLIdpSigningCert",
+      "service": "sso"
+    },
+    "GET /connections/{connectionId}/saml_sp_encryption_certs": {
+      "sdkMethod": "listConnectionSAMLSpEncryptionCerts",
+      "service": "sso"
+    },
+    "POST /connections/{connectionId}/saml_sp_encryption_certs": {
+      "sdkMethod": "createConnectionSAMLSpEncryptionCert",
+      "service": "sso"
+    },
+    "DELETE /connections/{connectionId}/saml_sp_encryption_certs/{certificateId}": {
+      "sdkMethod": "deleteConnectionSAMLSpEncryptionCert",
+      "service": "sso"
+    },
+    "GET /connections/{connectionId}/saml_sp_signing_cert": {
+      "sdkMethod": "listConnectionSAMLSpSigningCert",
+      "service": "sso"
+    },
+    "POST /connections/{connectionId}/saml_sp_signing_cert": {
+      "sdkMethod": "createConnectionSAMLSpSigningCert",
+      "service": "sso"
+    },
+    "DELETE /connections/{connectionId}/saml_sp_signing_cert/{certificateId}": {
+      "sdkMethod": "deleteConnectionSAMLSpSigningCert",
+      "service": "sso"
+    },
     "GET /connections/{id}": {
       "sdkMethod": "getConnection",
+      "service": "sso"
+    },
+    "PATCH /connections/{id}": {
+      "sdkMethod": "updateConnection",
       "service": "sso"
     },
     "DELETE /connections/{id}": {
@@ -1174,6 +1608,10 @@
       "sdkMethod": "createDataIntegration",
       "service": "pipes"
     },
+    "POST /data-integrations/finish": {
+      "sdkMethod": "finishConnection",
+      "service": "pipes"
+    },
     "GET /data-integrations/{slug}": {
       "sdkMethod": "getDataIntegration",
       "service": "pipes"
@@ -1186,6 +1624,10 @@
       "sdkMethod": "deleteDataIntegration",
       "service": "pipes"
     },
+    "POST /data-integrations/{slug}/api-key": {
+      "sdkMethod": "createDataIntegrationApiKey",
+      "service": "pipes"
+    },
     "PUT /data-integrations/{slug}/api-key": {
       "sdkMethod": "updateDataIntegrationApiKey",
       "service": "pipes"
@@ -1194,12 +1636,52 @@
       "sdkMethod": "authorizeDataIntegration",
       "service": "pipes"
     },
+    "POST /data-integrations/{slug}/client-credentials": {
+      "sdkMethod": "createDataIntegrationClientCredential",
+      "service": "pipes"
+    },
+    "PUT /data-integrations/{slug}/client-credentials": {
+      "sdkMethod": "updateDataIntegrationClientCredentials",
+      "service": "pipes"
+    },
     "POST /data-integrations/{slug}/credentials": {
       "sdkMethod": "createDataIntegrationCredential",
       "service": "pipes"
     },
+    "GET /data-integrations/{slug}/organization": {
+      "sdkMethod": "listDataIntegrationOrganization",
+      "service": "pipes"
+    },
+    "PUT /data-integrations/{slug}/organization": {
+      "sdkMethod": "updateDataIntegrationOrganization",
+      "service": "pipes"
+    },
+    "DELETE /data-integrations/{slug}/organization": {
+      "sdkMethod": "deleteDataIntegrationOrganization",
+      "service": "pipes"
+    },
     "POST /data-integrations/{provider}/token": {
       "sdkMethod": "getAccessToken",
+      "service": "pipes"
+    },
+    "GET /organizations/{organization_id}/connected_accounts/{slug}": {
+      "sdkMethod": "getOrganizationConnectedAccount",
+      "service": "pipes"
+    },
+    "POST /organizations/{organization_id}/connected_accounts/{slug}": {
+      "sdkMethod": "createOrganizationConnectedAccount",
+      "service": "pipes"
+    },
+    "PUT /organizations/{organization_id}/connected_accounts/{slug}": {
+      "sdkMethod": "updateOrganizationConnectedAccount",
+      "service": "pipes"
+    },
+    "DELETE /organizations/{organization_id}/connected_accounts/{slug}": {
+      "sdkMethod": "deleteOrganizationConnectedAccount",
+      "service": "pipes"
+    },
+    "GET /organizations/{organization_id}/data_providers": {
+      "sdkMethod": "listOrganizationDataProviders",
       "service": "pipes"
     },
     "GET /user_management/users/{user_id}/connected_accounts/{slug}": {
@@ -1232,6 +1714,26 @@
     },
     "DELETE /directories/{id}": {
       "sdkMethod": "delete",
+      "service": "directorySync"
+    },
+    "POST /directories/{id}/sync": {
+      "sdkMethod": "create",
+      "service": "directorySync"
+    },
+    "GET /directories/{directoryId}/groups": {
+      "sdkMethod": "listGroupsForDirectory",
+      "service": "directorySync"
+    },
+    "GET /directories/{directoryId}/groups/{groupId}": {
+      "sdkMethod": "getGroupForDirectory",
+      "service": "directorySync"
+    },
+    "GET /directories/{directoryId}/users": {
+      "sdkMethod": "listUsersForDirectory",
+      "service": "directorySync"
+    },
+    "GET /directories/{directoryId}/users/{userId}": {
+      "sdkMethod": "getUserForDirectory",
       "service": "directorySync"
     },
     "GET /directory_groups": {
@@ -1334,6 +1836,26 @@
       "sdkMethod": "listAuthorizedApplications",
       "service": "organizations"
     },
+    "GET /organizations/{organization_id}/it_contacts": {
+      "sdkMethod": "listItContacts",
+      "service": "organizations"
+    },
+    "POST /organizations/{organization_id}/it_contacts": {
+      "sdkMethod": "createItContact",
+      "service": "organizations"
+    },
+    "DELETE /organizations/{organization_id}/it_contacts/{contact_id}": {
+      "sdkMethod": "deleteItContact",
+      "service": "organizations"
+    },
+    "POST /organizations/{organization_id}/it_contacts/{contact_id}/invite": {
+      "sdkMethod": "inviteItContact",
+      "service": "organizations"
+    },
+    "POST /organizations/{organization_id}/it_contacts/{contact_id}/revoke": {
+      "sdkMethod": "revokeItContact",
+      "service": "organizations"
+    },
     "GET /organizations/{id}/audit_logs_retention": {
       "sdkMethod": "getOrganizationAuditLogsRetention",
       "service": "auditLogs"
@@ -1422,12 +1944,48 @@
       "sdkMethod": "createOrganizationMembership",
       "service": "groups"
     },
+    "PATCH /organizations/{organizationId}/groups/{groupId}/organization-memberships": {
+      "sdkMethod": "updateOrganizationMemberships",
+      "service": "groups"
+    },
     "DELETE /organizations/{organizationId}/groups/{groupId}/organization-memberships/{omId}": {
       "sdkMethod": "deleteOrganizationMembership",
       "service": "groups"
     },
+    "GET /organizations/{organization_id}/issuer_trusts": {
+      "sdkMethod": "list",
+      "service": "organizationsIssuerTrusts"
+    },
+    "POST /organizations/{organization_id}/issuer_trusts": {
+      "sdkMethod": "create",
+      "service": "organizationsIssuerTrusts"
+    },
+    "GET /organizations/{organization_id}/issuer_trusts/{id}": {
+      "sdkMethod": "get",
+      "service": "organizationsIssuerTrusts"
+    },
+    "PATCH /organizations/{organization_id}/issuer_trusts/{id}": {
+      "sdkMethod": "update",
+      "service": "organizationsIssuerTrusts"
+    },
+    "DELETE /organizations/{organization_id}/issuer_trusts/{id}": {
+      "sdkMethod": "delete",
+      "service": "organizationsIssuerTrusts"
+    },
+    "POST /platform/teams": {
+      "sdkMethod": "createTeam",
+      "service": "platformTeams"
+    },
+    "GET /platform/teams/{team_id}": {
+      "sdkMethod": "getTeam",
+      "service": "platformTeams"
+    },
     "POST /portal/generate_link": {
       "sdkMethod": "generateLink",
+      "service": "adminPortal"
+    },
+    "POST /portal/revoke_link": {
+      "sdkMethod": "revokeLink",
       "service": "adminPortal"
     },
     "POST /radar/attempts": {
@@ -1436,6 +1994,10 @@
     },
     "PUT /radar/attempts/{id}": {
       "sdkMethod": "updateAttempt",
+      "service": "radar"
+    },
+    "GET /radar/detections/{id}": {
+      "sdkMethod": "getDetection",
       "service": "radar"
     },
     "POST /radar/lists/{type}/{action}": {
@@ -1508,12 +2070,28 @@
       "sdkMethod": "revokeSession",
       "service": "userManagement"
     },
+    "GET /user_management/authkit_oauth_resources": {
+      "sdkMethod": "listAuthkitOAuthResources",
+      "service": "userManagement"
+    },
+    "POST /user_management/authkit_oauth_resources": {
+      "sdkMethod": "createAuthkitOAuthResource",
+      "service": "userManagement"
+    },
+    "DELETE /user_management/authkit_oauth_resources/{id}": {
+      "sdkMethod": "deleteAuthkitOAuthResource",
+      "service": "userManagement"
+    },
     "GET /user_management/cors_origins": {
       "sdkMethod": "listCorsOrigins",
       "service": "userManagement"
     },
     "POST /user_management/cors_origins": {
       "sdkMethod": "createCorsOrigin",
+      "service": "userManagement"
+    },
+    "DELETE /user_management/cors_origins/{id}": {
+      "sdkMethod": "deleteCorsOrigin",
       "service": "userManagement"
     },
     "GET /user_management/email_verification/{id}": {
@@ -1644,6 +2222,34 @@
       "sdkMethod": "deleteAuthorizedApplication",
       "service": "userManagement"
     },
+    "DELETE /user_management/waitlist_entries/{id}": {
+      "sdkMethod": "deleteWaitlistEntry",
+      "service": "userManagement"
+    },
+    "POST /user_management/waitlist_entries/{id}/approve": {
+      "sdkMethod": "createWaitlistEntryApprove",
+      "service": "userManagement"
+    },
+    "POST /user_management/waitlist_entries/{id}/deny": {
+      "sdkMethod": "createWaitlistEntryDeny",
+      "service": "userManagement"
+    },
+    "GET /user_management/waitlists": {
+      "sdkMethod": "listWaitlists",
+      "service": "userManagement"
+    },
+    "GET /user_management/waitlists/{id}": {
+      "sdkMethod": "getWaitlist",
+      "service": "userManagement"
+    },
+    "GET /user_management/waitlists/{id}/entries": {
+      "sdkMethod": "listWaitlistEntries",
+      "service": "userManagement"
+    },
+    "POST /user_management/waitlists/{id}/entries": {
+      "sdkMethod": "createWaitlistEntry",
+      "service": "userManagement"
+    },
     "GET /user_management/users/{userId}/api_keys": {
       "sdkMethod": "listApiKeys",
       "service": "userManagement"
@@ -1736,6 +2342,10 @@
       "sdkMethod": "createEndpoint",
       "service": "webhooks"
     },
+    "GET /webhook_endpoints/{id}": {
+      "sdkMethod": "getEndpoint",
+      "service": "webhooks"
+    },
     "PATCH /webhook_endpoints/{id}": {
       "sdkMethod": "updateEndpoint",
       "service": "webhooks"
@@ -1748,184 +2358,12 @@
       "sdkMethod": "createToken",
       "service": "widgets"
     },
-    "PUT /data-integrations/{slug}/client-credentials": {
-      "sdkMethod": "updateDataIntegrationClientCredentials",
-      "service": "pipes"
-    },
-    "GET /agents/blueprints": {
-      "sdkMethod": "listBlueprints",
+    "GET /agents/registrations": {
+      "sdkMethod": "listRegistrations",
       "service": "agents"
     },
-    "POST /agents/blueprints": {
-      "sdkMethod": "createBlueprint",
-      "service": "agents"
-    },
-    "GET /agents/blueprints/{agent_blueprint_id}": {
-      "sdkMethod": "getBlueprint",
-      "service": "agents"
-    },
-    "PATCH /agents/blueprints/{agent_blueprint_id}": {
-      "sdkMethod": "updateBlueprint",
-      "service": "agents"
-    },
-    "DELETE /agents/blueprints/{agent_blueprint_id}": {
-      "sdkMethod": "deleteBlueprint",
-      "service": "agents"
-    },
-    "POST /agents/blueprints/{agent_blueprint_id}/tokens": {
-      "sdkMethod": "createBlueprintToken",
-      "service": "agents"
-    },
-    "GET /agents/instances": {
-      "sdkMethod": "listInstances",
-      "service": "agents"
-    },
-    "GET /agents/instances/{agent_instance_id}": {
-      "sdkMethod": "getInstance",
-      "service": "agents"
-    },
-    "DELETE /agents/instances/{agent_instance_id}": {
-      "sdkMethod": "deleteInstance",
-      "service": "agents"
-    },
-    "GET /agents/sessions": {
-      "sdkMethod": "listSessions",
-      "service": "agents"
-    },
-    "GET /agents/sessions/{agent_instance_session_id}": {
-      "sdkMethod": "getSession",
-      "service": "agents"
-    },
-    "POST /agents/sessions/{agent_instance_session_id}/revoke": {
-      "sdkMethod": "revokeSession",
-      "service": "agents"
-    },
-    "POST /connections": {
-      "sdkMethod": "createConnection",
-      "service": "sso"
-    },
-    "GET /connections/{connectionId}/saml_idp_signing_certs": {
-      "sdkMethod": "listConnectionSAMLIdpSigningCerts",
-      "service": "sso"
-    },
-    "POST /connections/{connectionId}/saml_idp_signing_certs": {
-      "sdkMethod": "createConnectionSAMLIdpSigningCert",
-      "service": "sso"
-    },
-    "DELETE /connections/{connectionId}/saml_idp_signing_certs/{certificateId}": {
-      "sdkMethod": "deleteConnectionSAMLIdpSigningCert",
-      "service": "sso"
-    },
-    "GET /connections/{connectionId}/saml_sp_encryption_certs": {
-      "sdkMethod": "listConnectionSAMLSpEncryptionCerts",
-      "service": "sso"
-    },
-    "POST /connections/{connectionId}/saml_sp_encryption_certs": {
-      "sdkMethod": "createConnectionSAMLSpEncryptionCert",
-      "service": "sso"
-    },
-    "DELETE /connections/{connectionId}/saml_sp_encryption_certs/{certificateId}": {
-      "sdkMethod": "deleteConnectionSAMLSpEncryptionCert",
-      "service": "sso"
-    },
-    "GET /connections/{connectionId}/saml_sp_signing_cert": {
-      "sdkMethod": "listConnectionSAMLSpSigningCert",
-      "service": "sso"
-    },
-    "POST /connections/{connectionId}/saml_sp_signing_cert": {
-      "sdkMethod": "createConnectionSAMLSpSigningCert",
-      "service": "sso"
-    },
-    "DELETE /connections/{connectionId}/saml_sp_signing_cert/{certificateId}": {
-      "sdkMethod": "deleteConnectionSAMLSpSigningCert",
-      "service": "sso"
-    },
-    "PATCH /connections/{id}": {
-      "sdkMethod": "updateConnection",
-      "service": "sso"
-    },
-    "GET /organizations/{organization_id}/it_contacts": {
-      "sdkMethod": "listItContacts",
-      "service": "organizations"
-    },
-    "POST /organizations/{organization_id}/it_contacts": {
-      "sdkMethod": "createItContact",
-      "service": "organizations"
-    },
-    "DELETE /organizations/{organization_id}/it_contacts/{contact_id}": {
-      "sdkMethod": "deleteItContact",
-      "service": "organizations"
-    },
-    "POST /organizations/{organization_id}/it_contacts/{contact_id}/invite": {
-      "sdkMethod": "inviteItContact",
-      "service": "organizations"
-    },
-    "POST /organizations/{organization_id}/it_contacts/{contact_id}/revoke": {
-      "sdkMethod": "revokeItContact",
-      "service": "organizations"
-    },
-    "POST /platform/teams": {
-      "sdkMethod": "createTeam",
-      "service": "platformTeams"
-    },
-    "GET /platform/teams/{team_id}": {
-      "sdkMethod": "getTeam",
-      "service": "platformTeams"
-    },
-    "DELETE /user_management/waitlist_entries/{id}": {
-      "sdkMethod": "deleteWaitlistEntry",
-      "service": "userManagement"
-    },
-    "POST /user_management/waitlist_entries/{id}/approve": {
-      "sdkMethod": "createWaitlistEntryApprove",
-      "service": "userManagement"
-    },
-    "POST /user_management/waitlist_entries/{id}/deny": {
-      "sdkMethod": "createWaitlistEntryDeny",
-      "service": "userManagement"
-    },
-    "GET /user_management/waitlists": {
-      "sdkMethod": "listWaitlists",
-      "service": "userManagement"
-    },
-    "GET /user_management/waitlists/{id}": {
-      "sdkMethod": "getWaitlist",
-      "service": "userManagement"
-    },
-    "GET /user_management/waitlists/{id}/entries": {
-      "sdkMethod": "listWaitlistEntries",
-      "service": "userManagement"
-    },
-    "POST /user_management/waitlists/{id}/entries": {
-      "sdkMethod": "createWaitlistEntry",
-      "service": "userManagement"
-    },
-    "POST /agents/blueprints/{agent_blueprint_id}/tokens/validate": {
-      "sdkMethod": "validateBlueprintToken",
-      "service": "agents"
-    },
-    "GET /data-integrations/{slug}/organization": {
-      "sdkMethod": "listDataIntegrationOrganization",
-      "service": "pipes"
-    },
-    "PUT /data-integrations/{slug}/organization": {
-      "sdkMethod": "updateDataIntegrationOrganization",
-      "service": "pipes"
-    },
-    "DELETE /data-integrations/{slug}/organization": {
-      "sdkMethod": "deleteDataIntegrationOrganization",
-      "service": "pipes"
-    },
-    "GET /user_management/authkit_oauth_resources": {
-      "sdkMethod": "listAuthkitOAuthResources",
-      "service": "userManagement"
-    },
-    "POST /user_management/authkit_oauth_resources": {
-      "sdkMethod": "createAuthkitOAuthResource",
-      "service": "userManagement"
-    },
-    "DELETE /user_management/authkit_oauth_resources/{id}": {
-      "sdkMethod": "deleteAuthkitOAuthResource",
+    "GET /user_management/users/identities/{provider}/{idp_id}": {
+      "sdkMethod": "getIdentity",
       "service": "userManagement"
     }
   }

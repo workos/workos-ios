@@ -14,6 +14,8 @@ public struct PipesConnectedAccountConnectionFailedData: Codable, Sendable, Equa
     public let userId: String?
     /// The ID of the Organization the connection attempt belongs to.
     public let organizationId: String?
+    /// A best-effort identifier for the provider account involved in the attempt. It is not a connection identifier or selector. Historical events may omit this field.
+    public let accountIdentifier: String?
     /// A machine-readable error code for the failure.
     public let errorCode: String
     /// A human-readable explanation of the failure.
@@ -33,6 +35,7 @@ public struct PipesConnectedAccountConnectionFailedData: Codable, Sendable, Equa
         createdAt: Date,
         userId: String? = nil,
         organizationId: String? = nil,
+        accountIdentifier: String? = nil,
         errorReason: String? = nil,
         providerError: String? = nil,
         providerErrorDescription: String? = nil
@@ -42,6 +45,7 @@ public struct PipesConnectedAccountConnectionFailedData: Codable, Sendable, Equa
         self.providerSlug = providerSlug
         self.userId = userId
         self.organizationId = organizationId
+        self.accountIdentifier = accountIdentifier
         self.errorCode = errorCode
         self.errorReason = errorReason
         self.providerError = providerError
@@ -55,6 +59,7 @@ public struct PipesConnectedAccountConnectionFailedData: Codable, Sendable, Equa
         case providerSlug = "provider_slug"
         case userId = "user_id"
         case organizationId = "organization_id"
+        case accountIdentifier = "account_identifier"
         case errorCode = "error_code"
         case errorReason = "error_reason"
         case providerError = "provider_error"

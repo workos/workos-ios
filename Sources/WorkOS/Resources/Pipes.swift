@@ -128,6 +128,35 @@ public struct Pipes: Sendable {
         )
     }
 
+    /// Finish connection
+    ///
+    /// Saves a connection that was started with `code_challenge`. After the user authorizes, WorkOS redirects them to `return_to` with a `connect_code` and `state`. Call this endpoint from your server with that `connect_code` and the `code_verifier` behind the challenge to save the connected account.
+    ///
+    /// - Parameter connectCode: The `connect_code` WorkOS added to `return_to` when the user finished authorizing. It can be used once and expires 90 seconds after the redirect.
+    /// - Parameter codeVerifier: The code verifier `code_challenge` was derived from: 43 to 128 characters from `A-Z`, `a-z`, `0-9`, `-`, `.`, `_` and `~`. A wrong verifier uses up the `connect_code`, and the user has to connect again.
+    /// - Parameter state: The `state` WorkOS added to `return_to` alongside `connect_code`. Optional; it is only used to correlate the request in logs.
+    /// - Parameter requestOptions: Per-request overrides (idempotency key, API key, headers, timeout).
+    public func finishConnection(
+        connectCode: String,
+        codeVerifier: String,
+        state: String? = nil,
+        requestOptions: RequestOptions? = nil
+    ) async throws -> DataIntegrationFinishConnectionResponse {
+        let path = "data-integrations/finish"
+        var body = EncodableBody()
+        body.set("connect_code", connectCode)
+        body.set("code_verifier", codeVerifier)
+        body.set("state", state)
+        return try await transport.request(
+            method: "POST",
+            path: path,
+            query: [],
+            body: body,
+            options: requestOptions,
+            as: DataIntegrationFinishConnectionResponse.self
+        )
+    }
+
     /// Get a data integration
     ///
     /// Retrieves the user-owned data integration by its slug.
@@ -209,33 +238,85 @@ public struct Pipes: Sendable {
         )
     }
 
-    /// Upsert an API key for a connected account
+    /// Create another API key connected account
     ///
-    /// Creates or updates an API-key-based installation for the specified integration, owned by the user or, when `connection_owner` is `organization`, shared by the organization. If an installation already exists, the stored API key is rotated to the new value.
+    /// Creates another API key-based connected account for the specified integration, owned by the user or, when `connection_owner` is `organization`, shared by the organization. Requires `connection_intent: add` and does not accept `connected_account_id`; use PUT to create or rotate the compatibility connection or to update an exact connection.
     ///
     /// - Parameter slug: The identifier of the integration.
+    /// - Parameter accountDisplayName: A mutable, non-unique label. Omit to preserve an existing label; null clears it. Labels are never account identifiers.
+    /// - Parameter accountIdentifier: A developer-attested provider account identifier, never inferred from a label or credential. Omit to preserve an existing identifier; null clears it.
     /// - Parameter userId: A [User](https://workos.com/docs/reference/authkit/user) identifier.
     /// - Parameter organizationId: An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter to scope the connection to a specific organization. Required when `connection_owner` is `organization`.
-    /// - Parameter connectedAccountId: A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to rotate a specific existing connection.
     /// - Parameter connectionOwner: Whose connection to create or rotate. `user` (the default) addresses the connection owned by `user_id`. `organization` addresses the connection shared by every member of `organization_id`; `user_id` then identifies the member performing the request and must be an active member of the organization.
     /// - Parameter secret: The API key secret to store for this integration.
+    /// - Parameter connectionIntent: Must be `add`: this endpoint only creates another connection. The first connection for an owner shape fills the compatibility slot; later connections are standard.
     /// - Parameter requestOptions: Per-request overrides (idempotency key, API key, headers, timeout).
-    public func updateDataIntegrationApiKey(
+    public func createDataIntegrationApiKey(
         slug: String,
+        accountDisplayName: String? = nil,
+        accountIdentifier: String? = nil,
         userId: String,
         organizationId: String? = nil,
-        connectedAccountId: String? = nil,
-        connectionOwner: DataIntegrationsUpsertApiKeyRequestConnectionOwner? = nil,
+        connectionOwner: DataIntegrationsCreateApiKeyConnectionRequestConnectionOwner? = nil,
         secret: String,
+        connectionIntent: String,
         requestOptions: RequestOptions? = nil
     ) async throws -> ConnectedAccount {
         let path = "data-integrations/\(PathEncoding.segment(slug))/api-key"
         var body = EncodableBody()
+        body.set("account_display_name", accountDisplayName)
+        body.set("account_identifier", accountIdentifier)
         body.set("user_id", userId)
         body.set("organization_id", organizationId)
-        body.set("connected_account_id", connectedAccountId)
         body.set("connection_owner", connectionOwner)
         body.set("secret", secret)
+        body.set("connection_intent", connectionIntent)
+        return try await transport.request(
+            method: "POST",
+            path: path,
+            query: [],
+            body: body,
+            options: requestOptions,
+            as: ConnectedAccount.self
+        )
+    }
+
+    /// Upsert an API key for a connected account
+    ///
+    /// Creates or updates an API-key-based installation for the specified integration, owned by the user or, when `connection_owner` is `organization`, shared by the organization. If an installation already exists, the stored API key is rotated to the new value. To create another connection, use POST.
+    ///
+    /// - Parameter slug: The identifier of the integration.
+    /// - Parameter accountDisplayName: A mutable, non-unique label. Omit to preserve an existing label; null clears it. Labels are never account identifiers.
+    /// - Parameter accountIdentifier: A developer-attested provider account identifier, never inferred from a label or credential. Omit to preserve an existing identifier; null clears it.
+    /// - Parameter userId: A [User](https://workos.com/docs/reference/authkit/user) identifier.
+    /// - Parameter organizationId: An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter to scope the connection to a specific organization. Required when `connection_owner` is `organization`.
+    /// - Parameter connectionOwner: Whose connection to create or rotate. `user` (the default) addresses the connection owned by `user_id`. `organization` addresses the connection shared by every member of `organization_id`; `user_id` then identifies the member performing the request and must be an active member of the organization.
+    /// - Parameter secret: The API key secret to store for this integration.
+    /// - Parameter connectionIntent: Send `reauthorize` with `connected_account_id` to reauthorize one exact connection. Omit it to use the compatibility connection; creating another connection lives on the POST route.
+    /// - Parameter connectedAccountId: The exact connected account to reauthorize. Required with `connection_intent: reauthorize`; it may also be sent on its own to reauthorize that connection.
+    /// - Parameter requestOptions: Per-request overrides (idempotency key, API key, headers, timeout).
+    public func updateDataIntegrationApiKey(
+        slug: String,
+        accountDisplayName: String? = nil,
+        accountIdentifier: String? = nil,
+        userId: String,
+        organizationId: String? = nil,
+        connectionOwner: DataIntegrationsUpsertApiKeyRequestConnectionOwner? = nil,
+        secret: String,
+        connectionIntent: String? = nil,
+        connectedAccountId: String? = nil,
+        requestOptions: RequestOptions? = nil
+    ) async throws -> ConnectedAccount {
+        let path = "data-integrations/\(PathEncoding.segment(slug))/api-key"
+        var body = EncodableBody()
+        body.set("account_display_name", accountDisplayName)
+        body.set("account_identifier", accountIdentifier)
+        body.set("user_id", userId)
+        body.set("organization_id", organizationId)
+        body.set("connection_owner", connectionOwner)
+        body.set("secret", secret)
+        body.set("connection_intent", connectionIntent)
+        body.set("connected_account_id", connectedAccountId)
         return try await transport.request(
             method: "PUT",
             path: path,
@@ -251,25 +332,45 @@ public struct Pipes: Sendable {
     /// Generates an OAuth authorization URL to initiate the connection flow for a user. Redirect the user to the returned URL to begin the OAuth flow with the third-party provider.
     ///
     /// - Parameter slug: The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
-    /// - Parameter userId: The ID of the user to authorize.
-    /// - Parameter organizationId: An organization ID to scope the authorization to a specific organization.
-    /// - Parameter returnTo: The URL to redirect the user to after authorization.
+    /// - Parameter accountDisplayName: A mutable, non-unique label. Omit to preserve an existing label; null clears it. Labels are never account identifiers.
+    /// - Parameter userId: The ID of the user to authorize. When `connection_owner` is `organization`, this is the user authorizing on behalf of the organization; they must be an active member of the organization and do not become the owner of the resulting connected account.
+    /// - Parameter organizationId: An organization ID to scope the authorization to a specific organization. Required when `connection_owner` is `organization`.
+    /// - Parameter connectionOwner: Who will own the connected account. `user` (the default) connects the user's own account. `organization` connects the organization's shared account and requires `organization_id`.
+    /// - Parameter returnTo: The URL to redirect the user to after authorization. Required with `code_challenge`, and must then exactly match a redirect URI registered on one of the environment's applications. Loopback URLs match on any port; wildcard redirect URIs are not honored, and a `return_to` with a query string or fragment never matches.
+    /// - Parameter codeChallenge: A PKCE-style code challenge: the base64url-encoded SHA-256 of a `code_verifier` your app keeps. When set, the connection isn't saved when the user finishes authorizing. Instead, the user is redirected to `return_to` with a `connect_code` and `state`, and your app must call [Finish connection](https://workos.com/docs/reference/pipes/connected-account/finish-connection) with the `connect_code` and `code_verifier` within 90 seconds to save it.
+    /// - Parameter codeChallengeMethod: The method used to derive `code_challenge`. Only `S256` is supported, and it is the default. Requires `code_challenge`.
     /// - Parameter config: Connect-time config values for the provider-declared `installation`-scope fields (e.g. a Zendesk `subdomain`), keyed by the config field. Only fields the provider declares may be supplied, and required fields must be provided unless already pinned on the integration.
+    /// - Parameter connectionIntent: Which connection the request targets. Omit it to use the compatibility connection. Send `add` to create another connection: the first connection for an owner shape fills the compatibility slot, and later connections are standard. Send `reauthorize` with `connected_account_id` to reauthorize one exact connection.
+    /// - Parameter connectedAccountId: The exact connected account to reauthorize. Required with `connection_intent: reauthorize` and not accepted otherwise.
     /// - Parameter requestOptions: Per-request overrides (idempotency key, API key, headers, timeout).
     public func authorizeDataIntegration(
         slug: String,
+        accountDisplayName: String? = nil,
         userId: String,
         organizationId: String? = nil,
+        connectionOwner: DataIntegrationsGetDataIntegrationAuthorizeUrlRequestConnectionOwner? =
+            nil,
         returnTo: String? = nil,
+        codeChallenge: String? = nil,
+        codeChallengeMethod: String? = nil,
         config: [String: String]? = nil,
+        connectionIntent: DataIntegrationsGetDataIntegrationAuthorizeUrlRequestConnectionIntent? =
+            nil,
+        connectedAccountId: String? = nil,
         requestOptions: RequestOptions? = nil
     ) async throws -> DataIntegrationAuthorizeUrlResponse {
         let path = "data-integrations/\(PathEncoding.segment(slug))/authorize"
         var body = EncodableBody()
+        body.set("account_display_name", accountDisplayName)
         body.set("user_id", userId)
         body.set("organization_id", organizationId)
+        body.set("connection_owner", connectionOwner)
         body.set("return_to", returnTo)
+        body.set("code_challenge", codeChallenge)
+        body.set("code_challenge_method", codeChallengeMethod)
         body.set("config", config)
+        body.set("connection_intent", connectionIntent)
+        body.set("connected_account_id", connectedAccountId)
         return try await transport.request(
             method: "POST",
             path: path,
@@ -280,39 +381,98 @@ public struct Pipes: Sendable {
         )
     }
 
-    /// Upsert client credentials for a connected account
+    /// Create another client credentials connected account
     ///
-    /// Creates or updates a client-credentials-based installation for the specified integration, owned by the user or, when `connection_owner` is `organization`, shared by the organization. If an installation already exists, the stored client credentials are rotated to the new values.
+    /// Creates another client credentials-based connected account for the specified integration, owned by the user or, when `connection_owner` is `organization`, shared by the organization. Requires `connection_intent: add` and does not accept `connected_account_id`; use PUT to create or rotate the compatibility connection or to update an exact connection.
     ///
     /// - Parameter slug: The identifier of the integration.
+    /// - Parameter accountDisplayName: A mutable, non-unique label. Omit to preserve an existing label; null clears it. Labels are never account identifiers.
+    /// - Parameter accountIdentifier: A developer-attested provider account identifier, never inferred from a label or credential. Omit to preserve an existing identifier; null clears it.
     /// - Parameter userId: A [User](https://workos.com/docs/reference/authkit/user) identifier.
     /// - Parameter organizationId: An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter to scope the connection to a specific organization. Required when `connection_owner` is `organization`.
-    /// - Parameter connectedAccountId: A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to rotate a specific existing connection.
     /// - Parameter connectionOwner: Whose connection to create or rotate. `user` (the default) addresses the connection owned by `user_id`. `organization` addresses the connection shared by every member of `organization_id`; `user_id` then identifies the member performing the request and must be an active member of the organization.
     /// - Parameter clientId: The OAuth client ID to store for this integration.
     /// - Parameter clientSecret: The OAuth client secret to store for this integration.
     /// - Parameter config: Provider-specific configuration values collected for this installation, keyed by the provider's config field descriptors.
+    /// - Parameter connectionIntent: Must be `add`: this endpoint only creates another connection. The first connection for an owner shape fills the compatibility slot; later connections are standard.
     /// - Parameter requestOptions: Per-request overrides (idempotency key, API key, headers, timeout).
-    public func updateDataIntegrationClientCredentials(
+    public func createDataIntegrationClientCredential(
         slug: String,
+        accountDisplayName: String? = nil,
+        accountIdentifier: String? = nil,
         userId: String,
         organizationId: String? = nil,
-        connectedAccountId: String? = nil,
-        connectionOwner: DataIntegrationsUpsertClientCredentialsRequestConnectionOwner? = nil,
+        connectionOwner: DataIntegrationsCreateClientCredentialsConnectionRequestConnectionOwner? =
+            nil,
         clientId: String,
         clientSecret: String,
         config: [String: String]? = nil,
+        connectionIntent: String,
         requestOptions: RequestOptions? = nil
     ) async throws -> ConnectedAccount {
         let path = "data-integrations/\(PathEncoding.segment(slug))/client-credentials"
         var body = EncodableBody()
+        body.set("account_display_name", accountDisplayName)
+        body.set("account_identifier", accountIdentifier)
         body.set("user_id", userId)
         body.set("organization_id", organizationId)
-        body.set("connected_account_id", connectedAccountId)
         body.set("connection_owner", connectionOwner)
         body.set("client_id", clientId)
         body.set("client_secret", clientSecret)
         body.set("config", config)
+        body.set("connection_intent", connectionIntent)
+        return try await transport.request(
+            method: "POST",
+            path: path,
+            query: [],
+            body: body,
+            options: requestOptions,
+            as: ConnectedAccount.self
+        )
+    }
+
+    /// Upsert client credentials for a connected account
+    ///
+    /// Creates or updates a client-credentials-based installation for the specified integration, owned by the user or, when `connection_owner` is `organization`, shared by the organization. If an installation already exists, the stored client credentials are rotated to the new values. To create another connection, use POST.
+    ///
+    /// - Parameter slug: The identifier of the integration.
+    /// - Parameter accountDisplayName: A mutable, non-unique label. Omit to preserve an existing label; null clears it. Labels are never account identifiers.
+    /// - Parameter accountIdentifier: A developer-attested provider account identifier, never inferred from a label or credential. Omit to preserve an existing identifier; null clears it.
+    /// - Parameter userId: A [User](https://workos.com/docs/reference/authkit/user) identifier.
+    /// - Parameter organizationId: An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter to scope the connection to a specific organization. Required when `connection_owner` is `organization`.
+    /// - Parameter connectionOwner: Whose connection to create or rotate. `user` (the default) addresses the connection owned by `user_id`. `organization` addresses the connection shared by every member of `organization_id`; `user_id` then identifies the member performing the request and must be an active member of the organization.
+    /// - Parameter clientId: The OAuth client ID to store for this integration.
+    /// - Parameter clientSecret: The OAuth client secret to store for this integration.
+    /// - Parameter config: Provider-specific configuration values collected for this installation, keyed by the provider's config field descriptors.
+    /// - Parameter connectionIntent: Send `reauthorize` with `connected_account_id` to reauthorize one exact connection. Omit it to use the compatibility connection; creating another connection lives on the POST route.
+    /// - Parameter connectedAccountId: The exact connected account to reauthorize. Required with `connection_intent: reauthorize`; it may also be sent on its own to reauthorize that connection.
+    /// - Parameter requestOptions: Per-request overrides (idempotency key, API key, headers, timeout).
+    public func updateDataIntegrationClientCredentials(
+        slug: String,
+        accountDisplayName: String? = nil,
+        accountIdentifier: String? = nil,
+        userId: String,
+        organizationId: String? = nil,
+        connectionOwner: DataIntegrationsUpsertClientCredentialsRequestConnectionOwner? = nil,
+        clientId: String,
+        clientSecret: String,
+        config: [String: String]? = nil,
+        connectionIntent: String? = nil,
+        connectedAccountId: String? = nil,
+        requestOptions: RequestOptions? = nil
+    ) async throws -> ConnectedAccount {
+        let path = "data-integrations/\(PathEncoding.segment(slug))/client-credentials"
+        var body = EncodableBody()
+        body.set("account_display_name", accountDisplayName)
+        body.set("account_identifier", accountIdentifier)
+        body.set("user_id", userId)
+        body.set("organization_id", organizationId)
+        body.set("connection_owner", connectionOwner)
+        body.set("client_id", clientId)
+        body.set("client_secret", clientSecret)
+        body.set("config", config)
+        body.set("connection_intent", connectionIntent)
+        body.set("connected_account_id", connectedAccountId)
         return try await transport.request(
             method: "PUT",
             path: path,
@@ -325,7 +485,7 @@ public struct Pipes: Sendable {
 
     /// Vend credentials for a connected account
     ///
-    /// Returns credentials for a user's connected account. Branches on the installation's `auth_method`: OAuth installations return an access token (refreshed if needed); API-key installations return the stored secret.
+    /// Returns credentials for a user's connected account. Branches on the installation's `auth_method`: OAuth installations return an access token (refreshed if needed); API-key installations return the stored secret. Every active credential includes `config`: provider-declared, non-secret values from the installation snapshot, with current provider defaults for unset fields. Editing integration or organization configuration does not change the snapshot; reconnect or explicitly rebind the connection to adopt those edits. Defaults remain live, so a changed default can appear in `config` before a cached token is refreshed or re-minted. Credentials that never refresh require a reconnect or rebind when a default changes their routing.
     ///
     /// - Parameter slug: The identifier of the integration.
     /// - Parameter userId: A [User](https://workos.com/docs/reference/authkit/user) identifier. When `connection_owner` is `organization`, this is the user the credentials are vended on behalf of; they must be an active member of the organization.
@@ -478,6 +638,236 @@ public struct Pipes: Sendable {
         )
     }
 
+    /// Get an organization connected account
+    ///
+    /// Retrieves an organization's [connected account](https://workos.com/docs/reference/pipes/connected-account) for a specific provider.
+    ///
+    /// - Parameter organizationId: An [Organization](https://workos.com/docs/reference/organization) identifier.
+    /// - Parameter slug: The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
+    /// - Parameter supportsMultipleConnections: Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.
+    /// - Parameter connectedAccountId: A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select a specific connection when the organization has several for this provider.
+    /// - Parameter requestOptions: Per-request overrides (idempotency key, API key, headers, timeout).
+    public func getOrganizationConnectedAccount(
+        organizationId: String,
+        slug: String,
+        supportsMultipleConnections: Bool? = nil,
+        connectedAccountId: String? = nil,
+        requestOptions: RequestOptions? = nil
+    ) async throws -> ConnectedAccount {
+        let path =
+            "organizations/\(PathEncoding.segment(organizationId))/connected_accounts/\(PathEncoding.segment(slug))"
+        var query: [URLQueryItem] = []
+        if let supportsMultipleConnections {
+            query.append(
+                URLQueryItem(
+                    name: "supports_multiple_connections", value: "\(supportsMultipleConnections)"))
+        }
+        if let connectedAccountId {
+            query.append(URLQueryItem(name: "connected_account_id", value: connectedAccountId))
+        }
+        return try await transport.request(
+            method: "GET",
+            path: path,
+            query: query,
+            body: nil,
+            options: requestOptions,
+            as: ConnectedAccount.self
+        )
+    }
+
+    /// Import an organization connected account
+    ///
+    /// Imports an organization-owned [connected account](https://workos.com/docs/reference/pipes/connected-account) by providing OAuth tokens directly. Omit `connection_intent` to create only the compatibility connection, or set it to `add` to explicitly create another connection. This creation-only endpoint does not accept `connected_account_id` or reauthorization intent.
+    ///
+    /// - Parameter organizationId: An [Organization](https://workos.com/docs/reference/organization) identifier.
+    /// - Parameter slug: The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
+    /// - Parameter accountDisplayName: A mutable, non-unique connection label; null clears it. Not an account identifier.
+    /// - Parameter accountIdentifier: A developer-attested account identifier; null clears it.
+    /// - Parameter config: Installation-scoped provider configuration for this connection, such as Salesforce salesforce_host. Imports apply supplied values over installation-scoped integration pins and inherit other config from the credential source. Credential-bearing imports must satisfy required configuration even when config is omitted or {}. On update, a supplied object replaces installation-scoped values; omitted config preserves the stored snapshot. Stored integration-scoped values remain bound to the OAuth client and cannot be overridden or replaced with current integration pins. Replacements must satisfy required configuration; {} and empty-string values clear installation-scoped values only when the result is valid. Provider defaults count toward completeness but are resolved at read time, not stored. Only tokenless needs_reauthorization placeholders may remain incomplete; attaching their first tokens validates configuration even when config is omitted. Unrelated updates do not revalidate unchanged configuration. Clearing salesforce_host falls back to login.salesforce.com, which may not work for sandbox or My Domain-only connections.
+    /// - Parameter accessToken: The OAuth access token for the connected account.
+    /// - Parameter refreshToken: The OAuth refresh token for the connected account.
+    /// - Parameter expiresAt: The ISO-8601 timestamp when the access token expires. Required when `access_token` is provided for tokens that expire.
+    /// - Parameter scopes: The OAuth scopes granted for this connection.
+    /// - Parameter state: Explicitly set the state of the connected account. When omitted, the state is derived from the token combination provided.
+    /// - Parameter userId: The [User](https://workos.com/docs/reference/authkit/user) identifier of the organization member on whose behalf the connected account is being imported or updated. The user must be an active member of the organization.
+    /// - Parameter metadata: Provider token-response metadata to preserve during import, such as Salesforce instance_url. Only allowlisted, non-sensitive scalar fields from this provider are accepted, including nested fields. Provider refresh responses can update these values. Not accepted on update.
+    /// - Parameter connectionIntent: Set to `add` to create another connected account. Omit this field for permanent compatibility behavior.
+    /// - Parameter requestOptions: Per-request overrides (idempotency key, API key, headers, timeout).
+    public func createOrganizationConnectedAccount(
+        organizationId: String,
+        slug: String,
+        accountDisplayName: String? = nil,
+        accountIdentifier: String? = nil,
+        config: [String: String]? = nil,
+        accessToken: String? = nil,
+        refreshToken: String? = nil,
+        expiresAt: Date? = nil,
+        scopes: [String]? = nil,
+        state: CreateOrganizationConnectedAccountState? = nil,
+        userId: String,
+        metadata: [String: AnyCodable]? = nil,
+        connectionIntent: String? = nil,
+        requestOptions: RequestOptions? = nil
+    ) async throws -> ConnectedAccount {
+        let path =
+            "organizations/\(PathEncoding.segment(organizationId))/connected_accounts/\(PathEncoding.segment(slug))"
+        var body = EncodableBody()
+        body.set("account_display_name", accountDisplayName)
+        body.set("account_identifier", accountIdentifier)
+        body.set("config", config)
+        body.set("access_token", accessToken)
+        body.set("refresh_token", refreshToken)
+        body.set("expires_at", expiresAt)
+        body.set("scopes", scopes)
+        body.set("state", state)
+        body.set("user_id", userId)
+        body.set("metadata", metadata)
+        body.set("connection_intent", connectionIntent)
+        return try await transport.request(
+            method: "POST",
+            path: path,
+            query: [],
+            body: body,
+            options: requestOptions,
+            as: ConnectedAccount.self
+        )
+    }
+
+    /// Update an organization connected account
+    ///
+    /// Updates an organization's [connected account](https://workos.com/docs/reference/pipes/connected-account) tokens, scopes, state, or provider configuration for a specific provider.
+    ///
+    /// - Parameter organizationId: An [Organization](https://workos.com/docs/reference/organization) identifier.
+    /// - Parameter slug: The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
+    /// - Parameter accountDisplayName: A mutable, non-unique connection label; null clears it. Not an account identifier.
+    /// - Parameter accountIdentifier: A developer-attested account identifier; null clears it.
+    /// - Parameter config: Installation-scoped provider configuration for this connection, such as Salesforce salesforce_host. Imports apply supplied values over installation-scoped integration pins and inherit other config from the credential source. Credential-bearing imports must satisfy required configuration even when config is omitted or {}. On update, a supplied object replaces installation-scoped values; omitted config preserves the stored snapshot. Stored integration-scoped values remain bound to the OAuth client and cannot be overridden or replaced with current integration pins. Replacements must satisfy required configuration; {} and empty-string values clear installation-scoped values only when the result is valid. Provider defaults count toward completeness but are resolved at read time, not stored. Only tokenless needs_reauthorization placeholders may remain incomplete; attaching their first tokens validates configuration even when config is omitted. Unrelated updates do not revalidate unchanged configuration. Clearing salesforce_host falls back to login.salesforce.com, which may not work for sandbox or My Domain-only connections.
+    /// - Parameter accessToken: The OAuth access token for the connected account.
+    /// - Parameter refreshToken: The OAuth refresh token for the connected account.
+    /// - Parameter expiresAt: The ISO-8601 timestamp when the access token expires. Required when `access_token` is provided for tokens that expire.
+    /// - Parameter scopes: The OAuth scopes granted for this connection.
+    /// - Parameter state: Explicitly set the state of the connected account. When omitted, the state is derived from the token combination provided.
+    /// - Parameter userId: The [User](https://workos.com/docs/reference/authkit/user) identifier of the organization member on whose behalf the connected account is being imported or updated. The user must be an active member of the organization.
+    /// - Parameter supportsMultipleConnections: Accepted for compatibility; does not change update targeting. Omit intent and selector to update the compatibility connection, or supply `connected_account_id` to update an exact connection.
+    /// - Parameter connectedAccountId: A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select the connection to update.
+    /// - Parameter connectionIntent: Set to `reauthorize` with `connected_account_id` to update one exact connection. The intent may be omitted when supplying an ID. Omit both for permanent compatibility behavior.
+    /// - Parameter requestOptions: Per-request overrides (idempotency key, API key, headers, timeout).
+    public func updateOrganizationConnectedAccount(
+        organizationId: String,
+        slug: String,
+        accountDisplayName: String? = nil,
+        accountIdentifier: String? = nil,
+        config: [String: String]? = nil,
+        accessToken: String? = nil,
+        refreshToken: String? = nil,
+        expiresAt: Date? = nil,
+        scopes: [String]? = nil,
+        state: OrganizationConnectedAccountState? = nil,
+        userId: String,
+        supportsMultipleConnections: Bool? = nil,
+        connectedAccountId: String? = nil,
+        connectionIntent: String? = nil,
+        requestOptions: RequestOptions? = nil
+    ) async throws -> ConnectedAccount {
+        let path =
+            "organizations/\(PathEncoding.segment(organizationId))/connected_accounts/\(PathEncoding.segment(slug))"
+        var query: [URLQueryItem] = []
+        if let supportsMultipleConnections {
+            query.append(
+                URLQueryItem(
+                    name: "supports_multiple_connections", value: "\(supportsMultipleConnections)"))
+        }
+        if let connectedAccountId {
+            query.append(URLQueryItem(name: "connected_account_id", value: connectedAccountId))
+        }
+        if let connectionIntent {
+            query.append(URLQueryItem(name: "connection_intent", value: connectionIntent))
+        }
+        var body = EncodableBody()
+        body.set("account_display_name", accountDisplayName)
+        body.set("account_identifier", accountIdentifier)
+        body.set("config", config)
+        body.set("access_token", accessToken)
+        body.set("refresh_token", refreshToken)
+        body.set("expires_at", expiresAt)
+        body.set("scopes", scopes)
+        body.set("state", state)
+        body.set("user_id", userId)
+        return try await transport.request(
+            method: "PUT",
+            path: path,
+            query: query,
+            body: body,
+            options: requestOptions,
+            as: ConnectedAccount.self
+        )
+    }
+
+    /// Delete an organization connected account
+    ///
+    /// Disconnects the organization's account for the provider, including removing any stored access and refresh tokens. A member will need to reauthorize if the organization wants to reconnect. This does not revoke access on the provider side.
+    ///
+    /// - Parameter organizationId: An [Organization](https://workos.com/docs/reference/organization) identifier.
+    /// - Parameter slug: The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
+    /// - Parameter supportsMultipleConnections: Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.
+    /// - Parameter connectedAccountId: A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select the connection to delete.
+    /// - Parameter requestOptions: Per-request overrides (idempotency key, API key, headers, timeout).
+    public func deleteOrganizationConnectedAccount(
+        organizationId: String,
+        slug: String,
+        supportsMultipleConnections: Bool? = nil,
+        connectedAccountId: String? = nil,
+        requestOptions: RequestOptions? = nil
+    ) async throws {
+        let path =
+            "organizations/\(PathEncoding.segment(organizationId))/connected_accounts/\(PathEncoding.segment(slug))"
+        var query: [URLQueryItem] = []
+        if let supportsMultipleConnections {
+            query.append(
+                URLQueryItem(
+                    name: "supports_multiple_connections", value: "\(supportsMultipleConnections)"))
+        }
+        if let connectedAccountId {
+            query.append(URLQueryItem(name: "connected_account_id", value: connectedAccountId))
+        }
+        try await transport.requestVoid(
+            method: "DELETE",
+            path: path,
+            query: query,
+            body: nil,
+            options: requestOptions
+        )
+    }
+
+    /// List providers for an organization
+    ///
+    /// Retrieves the organization-owned providers configured for your environment and the organization's [connected account](https://workos.com/docs/reference/pipes/connected-account) information for each. Providers owned by individual users are not included.
+    ///
+    /// - Parameter organizationId: An [Organization](https://workos.com/docs/reference/organization) identifier to list providers and connected accounts for.
+    /// - Parameter supportsMultipleConnections: Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.
+    /// - Parameter requestOptions: Per-request overrides (idempotency key, API key, headers, timeout).
+    public func listOrganizationDataProviders(
+        organizationId: String,
+        supportsMultipleConnections: Bool? = nil,
+        requestOptions: RequestOptions? = nil
+    ) async throws -> DataIntegrationsListResponse {
+        let path = "organizations/\(PathEncoding.segment(organizationId))/data_providers"
+        var query: [URLQueryItem] = []
+        if let supportsMultipleConnections {
+            query.append(
+                URLQueryItem(
+                    name: "supports_multiple_connections", value: "\(supportsMultipleConnections)"))
+        }
+        return try await transport.request(
+            method: "GET",
+            path: path,
+            query: query,
+            body: nil,
+            options: requestOptions,
+            as: DataIntegrationsListResponse.self
+        )
+    }
+
     /// Get a connected account
     ///
     /// Retrieves a user's [connected account](https://workos.com/docs/reference/pipes/connected-account) for a specific provider.
@@ -526,21 +916,31 @@ public struct Pipes: Sendable {
     ///
     /// - Parameter userId: A [User](https://workos.com/docs/reference/authkit/user) identifier.
     /// - Parameter slug: The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
+    /// - Parameter accountDisplayName: A mutable, non-unique connection label; null clears it. Not an account identifier.
+    /// - Parameter accountIdentifier: A developer-attested account identifier; null clears it.
+    /// - Parameter config: Installation-scoped provider configuration for this connection, such as Salesforce salesforce_host. Imports apply supplied values over installation-scoped integration pins and inherit other config from the credential source. Credential-bearing imports must satisfy required configuration even when config is omitted or {}. On update, a supplied object replaces installation-scoped values; omitted config preserves the stored snapshot. Stored integration-scoped values remain bound to the OAuth client and cannot be overridden or replaced with current integration pins. Replacements must satisfy required configuration; {} and empty-string values clear installation-scoped values only when the result is valid. Provider defaults count toward completeness but are resolved at read time, not stored. Only tokenless needs_reauthorization placeholders may remain incomplete; attaching their first tokens validates configuration even when config is omitted. Unrelated updates do not revalidate unchanged configuration. Clearing salesforce_host falls back to login.salesforce.com, which may not work for sandbox or My Domain-only connections.
     /// - Parameter accessToken: The OAuth access token for the connected account.
     /// - Parameter refreshToken: The OAuth refresh token for the connected account.
     /// - Parameter expiresAt: The ISO-8601 timestamp when the access token expires. Required when `access_token` is provided for tokens that expire.
     /// - Parameter scopes: The OAuth scopes granted for this connection.
     /// - Parameter state: Explicitly set the state of the connected account. When omitted, the state is derived from the token combination provided.
+    /// - Parameter metadata: Provider token-response metadata to preserve during import, such as Salesforce instance_url. Only allowlisted, non-sensitive scalar fields from this provider are accepted, including nested fields. Provider refresh responses can update these values. Not accepted on update.
+    /// - Parameter connectionIntent: Set to `add` to create another connected account. Omit this field for permanent compatibility behavior.
     /// - Parameter organizationId: An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter if the connection is scoped to an organization.
     /// - Parameter requestOptions: Per-request overrides (idempotency key, API key, headers, timeout).
     public func createUserConnectedAccount(
         userId: String,
         slug: String,
+        accountDisplayName: String? = nil,
+        accountIdentifier: String? = nil,
+        config: [String: String]? = nil,
         accessToken: String? = nil,
         refreshToken: String? = nil,
         expiresAt: Date? = nil,
         scopes: [String]? = nil,
-        state: ConnectedAccountInputState? = nil,
+        state: CreateConnectedAccountState? = nil,
+        metadata: [String: AnyCodable]? = nil,
+        connectionIntent: String? = nil,
         organizationId: String? = nil,
         requestOptions: RequestOptions? = nil
     ) async throws -> ConnectedAccount {
@@ -551,11 +951,16 @@ public struct Pipes: Sendable {
             query.append(URLQueryItem(name: "organization_id", value: organizationId))
         }
         var body = EncodableBody()
+        body.set("account_display_name", accountDisplayName)
+        body.set("account_identifier", accountIdentifier)
+        body.set("config", config)
         body.set("access_token", accessToken)
         body.set("refresh_token", refreshToken)
         body.set("expires_at", expiresAt)
         body.set("scopes", scopes)
         body.set("state", state)
+        body.set("metadata", metadata)
+        body.set("connection_intent", connectionIntent)
         return try await transport.request(
             method: "POST",
             path: path,
@@ -568,22 +973,29 @@ public struct Pipes: Sendable {
 
     /// Update a connected account
     ///
-    /// Updates a user's [connected account](https://workos.com/docs/reference/pipes/connected-account) tokens, scopes, or state for a specific provider.
+    /// Updates a user's [connected account](https://workos.com/docs/reference/pipes/connected-account) tokens, scopes, state, or provider configuration for a specific provider.
     ///
     /// - Parameter userId: A [User](https://workos.com/docs/reference/authkit/user) identifier.
     /// - Parameter slug: The slug identifier of the provider (e.g., `github`, `slack`, `notion`).
+    /// - Parameter accountDisplayName: A mutable, non-unique connection label; null clears it. Not an account identifier.
+    /// - Parameter accountIdentifier: A developer-attested account identifier; null clears it.
+    /// - Parameter config: Installation-scoped provider configuration for this connection, such as Salesforce salesforce_host. Imports apply supplied values over installation-scoped integration pins and inherit other config from the credential source. Credential-bearing imports must satisfy required configuration even when config is omitted or {}. On update, a supplied object replaces installation-scoped values; omitted config preserves the stored snapshot. Stored integration-scoped values remain bound to the OAuth client and cannot be overridden or replaced with current integration pins. Replacements must satisfy required configuration; {} and empty-string values clear installation-scoped values only when the result is valid. Provider defaults count toward completeness but are resolved at read time, not stored. Only tokenless needs_reauthorization placeholders may remain incomplete; attaching their first tokens validates configuration even when config is omitted. Unrelated updates do not revalidate unchanged configuration. Clearing salesforce_host falls back to login.salesforce.com, which may not work for sandbox or My Domain-only connections.
     /// - Parameter accessToken: The OAuth access token for the connected account.
     /// - Parameter refreshToken: The OAuth refresh token for the connected account.
     /// - Parameter expiresAt: The ISO-8601 timestamp when the access token expires. Required when `access_token` is provided for tokens that expire.
     /// - Parameter scopes: The OAuth scopes granted for this connection.
     /// - Parameter state: Explicitly set the state of the connected account. When omitted, the state is derived from the token combination provided.
     /// - Parameter organizationId: An [Organization](https://workos.com/docs/reference/organization) identifier. Optional parameter if the connection is scoped to an organization.
-    /// - Parameter supportsMultipleConnections: Set to `true` to use the plural connection contract. When omitted or `false`, only the compatibility connection is considered.
+    /// - Parameter supportsMultipleConnections: Accepted for compatibility; does not change update targeting. Omit intent and selector to update the compatibility connection, or supply `connected_account_id` to update an exact connection.
     /// - Parameter connectedAccountId: A [connected account](https://workos.com/docs/reference/pipes/connected-account) identifier. Use this to select the connection to update.
+    /// - Parameter connectionIntent: Set to `reauthorize` with `connected_account_id` to update one exact connection. The intent may be omitted when supplying an ID. Omit both for permanent compatibility behavior.
     /// - Parameter requestOptions: Per-request overrides (idempotency key, API key, headers, timeout).
     public func updateUserConnectedAccount(
         userId: String,
         slug: String,
+        accountDisplayName: String? = nil,
+        accountIdentifier: String? = nil,
+        config: [String: String]? = nil,
         accessToken: String? = nil,
         refreshToken: String? = nil,
         expiresAt: Date? = nil,
@@ -592,6 +1004,7 @@ public struct Pipes: Sendable {
         organizationId: String? = nil,
         supportsMultipleConnections: Bool? = nil,
         connectedAccountId: String? = nil,
+        connectionIntent: String? = nil,
         requestOptions: RequestOptions? = nil
     ) async throws -> ConnectedAccount {
         let path =
@@ -608,7 +1021,13 @@ public struct Pipes: Sendable {
         if let connectedAccountId {
             query.append(URLQueryItem(name: "connected_account_id", value: connectedAccountId))
         }
+        if let connectionIntent {
+            query.append(URLQueryItem(name: "connection_intent", value: connectionIntent))
+        }
         var body = EncodableBody()
+        body.set("account_display_name", accountDisplayName)
+        body.set("account_identifier", accountIdentifier)
+        body.set("config", config)
         body.set("access_token", accessToken)
         body.set("refresh_token", refreshToken)
         body.set("expires_at", expiresAt)

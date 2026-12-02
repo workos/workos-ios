@@ -2,16 +2,16 @@
 
 import Foundation
 
-/// The credential object containing the vended secret.
-public struct DataIntegrationCredentialsResponseCredential: Codable, Sendable, Equatable {
-    /// Distinguishes the credential object.
+/// The [access token](https://workos.com/docs/reference/pipes/access-token) object, present when `active` is `true`.
+public struct DataIntegrationAccessTokenResponseWithAccessTokenAccessToken: Codable, Sendable,
+    Equatable
+{
+    /// Distinguishes the access token object.
     public let object: String
-    /// The authentication method for this credential. Additional values may be added in the future; handle unknown values gracefully.
-    public let authMethod: String
-    /// The OAuth access token.
-    public let value: String
-    /// The ISO-8601 formatted timestamp indicating when the credential expires.
-    public let expiresAt: String?
+    /// The OAuth access token for the connected integration.
+    public let accessToken: String
+    /// The ISO-8601 formatted timestamp indicating when the access token expires.
+    public let expiresAt: Date?
     /// The scopes granted to the access token.
     public let scopes: [String]
     /// If the integration has requested scopes that aren't present on the access token, they're listed here.
@@ -19,15 +19,13 @@ public struct DataIntegrationCredentialsResponseCredential: Codable, Sendable, E
 
     public init(
         object: String,
-        authMethod: String,
-        value: String,
+        accessToken: String,
         scopes: [String],
         missingScopes: [String],
-        expiresAt: String? = nil
+        expiresAt: Date? = nil
     ) {
         self.object = object
-        self.authMethod = authMethod
-        self.value = value
+        self.accessToken = accessToken
         self.expiresAt = expiresAt
         self.scopes = scopes
         self.missingScopes = missingScopes
@@ -35,8 +33,7 @@ public struct DataIntegrationCredentialsResponseCredential: Codable, Sendable, E
 
     private enum CodingKeys: String, CodingKey {
         case object
-        case authMethod = "auth_method"
-        case value
+        case accessToken = "access_token"
         case expiresAt = "expires_at"
         case scopes
         case missingScopes = "missing_scopes"

@@ -18,7 +18,7 @@ import Testing
     @Test func listBlueprintsSendsExpectedRequest() async throws {
         let (client, recorder) = makeTestClient(
             responding:
-                #"{"data":[{"object":"agent_blueprint","id":"agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY","name":"Prospecting Agent","description":"Finds and qualifies sales prospects.","permissions":["crm:read","email:send"],"invocable_by":{"role_slugs":["manager"],"organization_ids":["org_01EHWNCE74X7JSDV0X3SZ3KJNY"]},"session_settings":{"max_age_seconds":3600,"access_token_ttl_seconds":300,"refresh_token_ttl_seconds":3600},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}],"list_metadata":{"before":null,"after":null}}"#
+                #"{"data":[{"object":"agent_blueprint","id":"agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY","name":"Prospecting Agent","description":"Finds and qualifies sales prospects.","permissions":["crm:read","email:send"],"scoped_permissions":[{"slug":"crm:read","instance_types":["delegated","autonomous"]},{"slug":"email:send","instance_types":["delegated"]}],"invocable_by":{"role_slugs":["manager"],"organization_ids":["org_01EHWNCE74X7JSDV0X3SZ3KJNY"]},"invocable_as":{"instance_types":["delegated","autonomous"]},"session_settings":{"max_age_seconds":3600,"access_token_ttl_seconds":300,"refresh_token_ttl_seconds":3600},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}],"list_metadata":{"before":null,"after":null}}"#
         )
         let result = try await client.agents.listBlueprints()
 
@@ -34,12 +34,12 @@ import Testing
             .init(
                 statusCode: 200,
                 data: Data(
-                    #"{"data":[{"object":"agent_blueprint","id":"agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY","name":"Prospecting Agent","description":"Finds and qualifies sales prospects.","permissions":["crm:read","email:send"],"invocable_by":{"role_slugs":["manager"],"organization_ids":["org_01EHWNCE74X7JSDV0X3SZ3KJNY"]},"session_settings":{"max_age_seconds":3600,"access_token_ttl_seconds":300,"refresh_token_ttl_seconds":3600},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}],"list_metadata":{"before":null,"after":"cursor_2"}}"#
+                    #"{"data":[{"object":"agent_blueprint","id":"agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY","name":"Prospecting Agent","description":"Finds and qualifies sales prospects.","permissions":["crm:read","email:send"],"scoped_permissions":[{"slug":"crm:read","instance_types":["delegated","autonomous"]},{"slug":"email:send","instance_types":["delegated"]}],"invocable_by":{"role_slugs":["manager"],"organization_ids":["org_01EHWNCE74X7JSDV0X3SZ3KJNY"]},"invocable_as":{"instance_types":["delegated","autonomous"]},"session_settings":{"max_age_seconds":3600,"access_token_ttl_seconds":300,"refresh_token_ttl_seconds":3600},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}],"list_metadata":{"before":null,"after":"cursor_2"}}"#
                         .utf8), headers: [:]),
             .init(
                 statusCode: 200,
                 data: Data(
-                    #"{"data":[{"object":"agent_blueprint","id":"agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY","name":"Prospecting Agent","description":"Finds and qualifies sales prospects.","permissions":["crm:read","email:send"],"invocable_by":{"role_slugs":["manager"],"organization_ids":["org_01EHWNCE74X7JSDV0X3SZ3KJNY"]},"session_settings":{"max_age_seconds":3600,"access_token_ttl_seconds":300,"refresh_token_ttl_seconds":3600},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}],"list_metadata":{"before":null,"after":null}}"#
+                    #"{"data":[{"object":"agent_blueprint","id":"agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY","name":"Prospecting Agent","description":"Finds and qualifies sales prospects.","permissions":["crm:read","email:send"],"scoped_permissions":[{"slug":"crm:read","instance_types":["delegated","autonomous"]},{"slug":"email:send","instance_types":["delegated"]}],"invocable_by":{"role_slugs":["manager"],"organization_ids":["org_01EHWNCE74X7JSDV0X3SZ3KJNY"]},"invocable_as":{"instance_types":["delegated","autonomous"]},"session_settings":{"max_age_seconds":3600,"access_token_ttl_seconds":300,"refresh_token_ttl_seconds":3600},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}],"list_metadata":{"before":null,"after":null}}"#
                         .utf8), headers: [:]),
         ])
         var items: [AgentBlueprint] = []
@@ -57,7 +57,7 @@ import Testing
     @Test func createBlueprintSendsExpectedRequest() async throws {
         let (client, recorder) = makeTestClient(
             responding:
-                #"{"object":"agent_blueprint","id":"agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY","name":"Prospecting Agent","description":"Finds and qualifies sales prospects.","permissions":["crm:read","email:send"],"invocable_by":{"role_slugs":["manager"],"organization_ids":["org_01EHWNCE74X7JSDV0X3SZ3KJNY"]},"session_settings":{"max_age_seconds":3600,"access_token_ttl_seconds":300,"refresh_token_ttl_seconds":3600},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}"#
+                #"{"object":"agent_blueprint","id":"agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY","name":"Prospecting Agent","description":"Finds and qualifies sales prospects.","permissions":["crm:read","email:send"],"scoped_permissions":[{"slug":"crm:read","instance_types":["delegated","autonomous"]},{"slug":"email:send","instance_types":["delegated"]}],"invocable_by":{"role_slugs":["manager"],"organization_ids":["org_01EHWNCE74X7JSDV0X3SZ3KJNY"]},"invocable_as":{"instance_types":["delegated","autonomous"]},"session_settings":{"max_age_seconds":3600,"access_token_ttl_seconds":300,"refresh_token_ttl_seconds":3600},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}"#
         )
         let result = try await client.agents.createBlueprint(name: "test_name")
 
@@ -73,7 +73,7 @@ import Testing
     @Test func getBlueprintSendsExpectedRequest() async throws {
         let (client, recorder) = makeTestClient(
             responding:
-                #"{"object":"agent_blueprint","id":"agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY","name":"Prospecting Agent","description":"Finds and qualifies sales prospects.","permissions":["crm:read","email:send"],"invocable_by":{"role_slugs":["manager"],"organization_ids":["org_01EHWNCE74X7JSDV0X3SZ3KJNY"]},"session_settings":{"max_age_seconds":3600,"access_token_ttl_seconds":300,"refresh_token_ttl_seconds":3600},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}"#
+                #"{"object":"agent_blueprint","id":"agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY","name":"Prospecting Agent","description":"Finds and qualifies sales prospects.","permissions":["crm:read","email:send"],"scoped_permissions":[{"slug":"crm:read","instance_types":["delegated","autonomous"]},{"slug":"email:send","instance_types":["delegated"]}],"invocable_by":{"role_slugs":["manager"],"organization_ids":["org_01EHWNCE74X7JSDV0X3SZ3KJNY"]},"invocable_as":{"instance_types":["delegated","autonomous"]},"session_settings":{"max_age_seconds":3600,"access_token_ttl_seconds":300,"refresh_token_ttl_seconds":3600},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}"#
         )
         let result = try await client.agents.getBlueprint(
             agentBlueprintId: "sample-agent-blueprint-id")
@@ -87,7 +87,7 @@ import Testing
     @Test func updateBlueprintSendsExpectedRequest() async throws {
         let (client, recorder) = makeTestClient(
             responding:
-                #"{"object":"agent_blueprint","id":"agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY","name":"Prospecting Agent","description":"Finds and qualifies sales prospects.","permissions":["crm:read","email:send"],"invocable_by":{"role_slugs":["manager"],"organization_ids":["org_01EHWNCE74X7JSDV0X3SZ3KJNY"]},"session_settings":{"max_age_seconds":3600,"access_token_ttl_seconds":300,"refresh_token_ttl_seconds":3600},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}"#
+                #"{"object":"agent_blueprint","id":"agent_blueprint_01EHWNCE74X7JSDV0X3SZ3KJNY","name":"Prospecting Agent","description":"Finds and qualifies sales prospects.","permissions":["crm:read","email:send"],"scoped_permissions":[{"slug":"crm:read","instance_types":["delegated","autonomous"]},{"slug":"email:send","instance_types":["delegated"]}],"invocable_by":{"role_slugs":["manager"],"organization_ids":["org_01EHWNCE74X7JSDV0X3SZ3KJNY"]},"invocable_as":{"instance_types":["delegated","autonomous"]},"session_settings":{"max_age_seconds":3600,"access_token_ttl_seconds":300,"refresh_token_ttl_seconds":3600},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}"#
         )
         let result = try await client.agents.updateBlueprint(
             agentBlueprintId: "sample-agent-blueprint-id")
@@ -217,16 +217,43 @@ import Testing
         #expect(request.url?.path == "/agents/instances/sample-agent-instance-id")
     }
 
+    @Test func listRegistrationsSendsExpectedRequest() async throws {
+        let (client, recorder) = makeTestClient(
+            responding:
+                #"{"data":[{"id":"agent_reg_01EHWNCE74X7JSDV0X3SZ3KJNY","agent_identity":{"id":"agent_identity_01EHWNCE74X7JSDV0X3SZ3KJNY","userland_user_id":"user_01E4ZCR3C56J083X43JQXF3JK5","created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"},"organization_id":"org_01EHQMYV6MBK39QC5PZXHY59C3","status":"verified","revoked_at":null,"kind":"service_auth","claim":{"id":"agent_reg_claim_01EHWNCE74X7JSDV0X3SZ3KJNY","claim_completion":{"id":"agent_reg_claim_attempt_01EHWNCE74X7JSDV0X3SZ3KJNY","created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z","expires_at":"2026-01-15T12:00:00.000Z","claimed_at":"2026-01-15T12:00:00.000Z"},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z","expires_at":"2026-01-15T12:00:00.000Z"},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}],"list_metadata":{"before":null,"after":null}}"#
+        )
+        let result = try await client.agents.listRegistrations()
+
+        let request = try #require(recorder.lastRequest)
+        #expect(request.httpMethod == "GET")
+        #expect(request.url?.path == "/agents/registrations")
+        #expect(result.data.count == 1)
+        #expect(result.data.first?.id == "agent_reg_01EHWNCE74X7JSDV0X3SZ3KJNY")
+    }
+
     @Test func getRegistrationSendsExpectedRequest() async throws {
         let (client, recorder) = makeTestClient(
             responding:
-                #"{"id":"agent_reg_01EHWNCE74X7JSDV0X3SZ3KJNY","agent_identity":{"id":"agent_identity_01EHWNCE74X7JSDV0X3SZ3KJNY","userland_user_id":"user_01E4ZCR3C56J083X43JQXF3JK5","created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"},"organization_id":"org_01EHQMYV6MBK39QC5PZXHY59C3","status":"verified","kind":"service_auth","claim":{"id":"agent_reg_claim_01EHWNCE74X7JSDV0X3SZ3KJNY","claim_completion":{"id":"agent_reg_claim_attempt_01EHWNCE74X7JSDV0X3SZ3KJNY","created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z","expires_at":"2026-01-15T12:00:00.000Z","claimed_at":"2026-01-15T12:00:00.000Z"},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z","expires_at":"2026-01-15T12:00:00.000Z"},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}"#
+                #"{"id":"agent_reg_01EHWNCE74X7JSDV0X3SZ3KJNY","agent_identity":{"id":"agent_identity_01EHWNCE74X7JSDV0X3SZ3KJNY","userland_user_id":"user_01E4ZCR3C56J083X43JQXF3JK5","created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"},"organization_id":"org_01EHQMYV6MBK39QC5PZXHY59C3","status":"verified","revoked_at":null,"kind":"service_auth","claim":{"id":"agent_reg_claim_01EHWNCE74X7JSDV0X3SZ3KJNY","claim_completion":{"id":"agent_reg_claim_attempt_01EHWNCE74X7JSDV0X3SZ3KJNY","created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z","expires_at":"2026-01-15T12:00:00.000Z","claimed_at":"2026-01-15T12:00:00.000Z"},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z","expires_at":"2026-01-15T12:00:00.000Z"},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}"#
         )
         let result = try await client.agents.getRegistration(id: "sample-id")
 
         let request = try #require(recorder.lastRequest)
         #expect(request.httpMethod == "GET")
         #expect(request.url?.path == "/agents/registrations/sample-id")
+        #expect(result.id == "agent_reg_01EHWNCE74X7JSDV0X3SZ3KJNY")
+    }
+
+    @Test func revokeRegistrationSendsExpectedRequest() async throws {
+        let (client, recorder) = makeTestClient(
+            responding:
+                #"{"id":"agent_reg_01EHWNCE74X7JSDV0X3SZ3KJNY","agent_identity":{"id":"agent_identity_01EHWNCE74X7JSDV0X3SZ3KJNY","userland_user_id":"user_01E4ZCR3C56J083X43JQXF3JK5","created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"},"organization_id":"org_01EHQMYV6MBK39QC5PZXHY59C3","status":"verified","revoked_at":null,"kind":"service_auth","claim":{"id":"agent_reg_claim_01EHWNCE74X7JSDV0X3SZ3KJNY","claim_completion":{"id":"agent_reg_claim_attempt_01EHWNCE74X7JSDV0X3SZ3KJNY","created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z","expires_at":"2026-01-15T12:00:00.000Z","claimed_at":"2026-01-15T12:00:00.000Z"},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z","expires_at":"2026-01-15T12:00:00.000Z"},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}"#
+        )
+        let result = try await client.agents.revokeRegistration(id: "sample-id")
+
+        let request = try #require(recorder.lastRequest)
+        #expect(request.httpMethod == "POST")
+        #expect(request.url?.path == "/agents/registrations/sample-id/revoke")
         #expect(result.id == "agent_reg_01EHWNCE74X7JSDV0X3SZ3KJNY")
     }
 

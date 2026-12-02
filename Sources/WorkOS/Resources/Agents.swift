@@ -76,15 +76,17 @@ public struct Agents: Sendable {
     ///
     /// - Parameter name: Human-readable name of the agent blueprint.
     /// - Parameter description: Human-readable description of the agent blueprint.
-    /// - Parameter permissions: Permission slugs forming the ceiling on what sessions minted from this blueprint may do. Each slug must exist in the environment.
+    /// - Parameter permissions: Permissions forming the ceiling on what sessions minted from this blueprint may do. Each slug must exist in the environment and may appear once.
     /// - Parameter invocableBy: Who may mint sessions from this blueprint.
+    /// - Parameter invocableAs: How sessions may be minted from this blueprint.
     /// - Parameter sessionSettings: Token and session lifetimes for sessions minted from this blueprint.
     /// - Parameter requestOptions: Per-request overrides (idempotency key, API key, headers, timeout).
     public func createBlueprint(
         name: String,
         description: String? = nil,
-        permissions: [String]? = nil,
+        permissions: [AnyCodable]? = nil,
         invocableBy: AgentBlueprintsCreateRequestInvocableBy? = nil,
+        invocableAs: AgentBlueprintsCreateRequestInvocableAs? = nil,
         sessionSettings: AgentBlueprintsCreateRequestSessionSetting? = nil,
         requestOptions: RequestOptions? = nil
     ) async throws -> AgentBlueprint {
@@ -94,6 +96,7 @@ public struct Agents: Sendable {
         body.set("description", description)
         body.set("permissions", permissions)
         body.set("invocable_by", invocableBy)
+        body.set("invocable_as", invocableAs)
         body.set("session_settings", sessionSettings)
         return try await transport.request(
             method: "POST",
@@ -133,16 +136,18 @@ public struct Agents: Sendable {
     /// - Parameter agentBlueprintId: The unique ID of the agent blueprint.
     /// - Parameter name: Human-readable name of the agent blueprint.
     /// - Parameter description: Human-readable description of the agent blueprint. Pass `null` to clear it.
-    /// - Parameter permissions: Permission slugs forming the ceiling on what sessions minted from this blueprint may do. Each slug must exist in the environment.
+    /// - Parameter permissions: Permissions forming the ceiling on what sessions minted from this blueprint may do. Each slug must exist in the environment and may appear once.
     /// - Parameter invocableBy: Who may mint sessions from this blueprint. Omitted lists are left unchanged.
+    /// - Parameter invocableAs: How sessions may be minted from this blueprint. Omitted lists are left unchanged.
     /// - Parameter sessionSettings: Token and session lifetimes for sessions minted from this blueprint. Omitted fields are left unchanged.
     /// - Parameter requestOptions: Per-request overrides (idempotency key, API key, headers, timeout).
     public func updateBlueprint(
         agentBlueprintId: String,
         name: String? = nil,
         description: String? = nil,
-        permissions: [String]? = nil,
+        permissions: [AnyCodable]? = nil,
         invocableBy: AgentBlueprintsUpdateRequestInvocableBy? = nil,
+        invocableAs: AgentBlueprintsUpdateRequestInvocableAs? = nil,
         sessionSettings: AgentBlueprintsUpdateRequestSessionSetting? = nil,
         requestOptions: RequestOptions? = nil
     ) async throws -> AgentBlueprint {
@@ -152,6 +157,7 @@ public struct Agents: Sendable {
         body.set("description", description)
         body.set("permissions", permissions)
         body.set("invocable_by", invocableBy)
+        body.set("invocable_as", invocableAs)
         body.set("session_settings", sessionSettings)
         return try await transport.request(
             method: "PATCH",
@@ -309,6 +315,86 @@ public struct Agents: Sendable {
         )
     }
 
+    /// List agent registrations
+    ///
+    /// List the agent registrations in the environment of the API key used to authenticate the request, optionally filtered by organization or user.
+    ///
+    /// - Parameter before: An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before `"obj_123"`.
+    /// - Parameter after: An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `after="obj_123"` to fetch a new batch of objects after `"obj_123"`.
+    /// - Parameter limit: Upper limit on the number of objects to return, between `1` and `100`.
+    /// - Parameter order: Order the results by the creation time. Supported values are `"asc"` (ascending), `"desc"` (descending), and `"normal"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records).
+    /// - Parameter userId: Only return registrations whose agent identity is bound to this user.
+    /// - Parameter organizationId: Only return registrations belonging to this organization.
+    /// - Parameter requestOptions: Per-request overrides (idempotency key, API key, headers, timeout).
+    public func listRegistrations(
+        before: String? = nil,
+        after: String? = nil,
+        limit: Int? = nil,
+        order: PaginationOrder? = nil,
+        userId: String? = nil,
+        organizationId: String? = nil,
+        requestOptions: RequestOptions? = nil
+    ) async throws -> Page<AgentRegistration> {
+        let path = "agents/registrations"
+        var query: [URLQueryItem] = []
+        if let before {
+            query.append(URLQueryItem(name: "before", value: before))
+        }
+        if let after {
+            query.append(URLQueryItem(name: "after", value: after))
+        }
+        if let limit {
+            query.append(URLQueryItem(name: "limit", value: "\(limit)"))
+        }
+        if let order {
+            query.append(URLQueryItem(name: "order", value: order.rawValue))
+        }
+        if let userId {
+            query.append(URLQueryItem(name: "user_id", value: userId))
+        }
+        if let organizationId {
+            query.append(URLQueryItem(name: "organization_id", value: organizationId))
+        }
+        return try await transport.request(
+            method: "GET",
+            path: path,
+            query: query,
+            body: nil,
+            options: requestOptions,
+            as: Page<AgentRegistration>.self
+        )
+    }
+
+    /// Auto-paginating variant of `listRegistrations`: fetches successive
+    /// pages as the sequence is iterated.
+    ///
+    /// - Parameter before: An object ID that defines your place in the list. When the ID is not present, you are at the end of the list. For example, if you make a list request and receive 100 objects, ending with `"obj_123"`, your subsequent call can include `before="obj_123"` to fetch a new batch of objects before `"obj_123"`.
+    /// - Parameter limit: Upper limit on the number of objects to return, between `1` and `100`.
+    /// - Parameter order: Order the results by the creation time. Supported values are `"asc"` (ascending), `"desc"` (descending), and `"normal"` (descending with reversed cursor semantics where `before` fetches older records and `after` fetches newer records).
+    /// - Parameter userId: Only return registrations whose agent identity is bound to this user.
+    /// - Parameter organizationId: Only return registrations belonging to this organization.
+    /// - Parameter requestOptions: Per-request overrides (idempotency key, API key, headers, timeout).
+    public func listRegistrationsAutoPaging(
+        before: String? = nil,
+        limit: Int? = nil,
+        order: PaginationOrder? = nil,
+        userId: String? = nil,
+        organizationId: String? = nil,
+        requestOptions: RequestOptions? = nil
+    ) -> AutoPagingSequence<AgentRegistration> {
+        AutoPagingSequence { cursor in
+            try await self.listRegistrations(
+                before: before,
+                after: cursor,
+                limit: limit,
+                order: order,
+                userId: userId,
+                organizationId: organizationId,
+                requestOptions: requestOptions
+            )
+        }
+    }
+
     /// Get an agent registration
     ///
     /// Retrieve the details of an agent registration by ID. The registration is scoped to the environment of the API key used to authenticate the request.
@@ -322,6 +408,27 @@ public struct Agents: Sendable {
         let path = "agents/registrations/\(PathEncoding.segment(id))"
         return try await transport.request(
             method: "GET",
+            path: path,
+            query: [],
+            body: nil,
+            options: requestOptions,
+            as: AgentRegistration.self
+        )
+    }
+
+    /// Revoke an agent registration
+    ///
+    /// Revoke an agent registration by ID. Revocation is permanent: the registration, its identity assertions, and every access token or API key issued from it stop working, and the agent must register again. Revoking an already revoked registration succeeds and returns the original `revoked_at`. The registration is scoped to the environment of the API key used to authenticate the request.
+    ///
+    /// - Parameter id: The unique ID of the agent registration.
+    /// - Parameter requestOptions: Per-request overrides (idempotency key, API key, headers, timeout).
+    public func revokeRegistration(
+        id: String,
+        requestOptions: RequestOptions? = nil
+    ) async throws -> AgentRegistration {
+        let path = "agents/registrations/\(PathEncoding.segment(id))/revoke"
+        return try await transport.request(
+            method: "POST",
             path: path,
             query: [],
             body: nil,

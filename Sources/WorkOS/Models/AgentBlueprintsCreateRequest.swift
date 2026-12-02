@@ -2,29 +2,34 @@
 
 import Foundation
 
+/// Configuration for the new agent blueprint.
 public struct AgentBlueprintsCreateRequest: Codable, Sendable, Equatable {
     /// Human-readable name of the agent blueprint.
     public let name: String
     /// Human-readable description of the agent blueprint.
     public let description: String?
-    /// Permission slugs forming the ceiling on what sessions minted from this blueprint may do. Each slug must exist in the environment.
-    public let permissions: [String]?
+    /// Permissions forming the ceiling on what sessions minted from this blueprint may do. Each slug must exist in the environment and may appear once.
+    public let permissions: [AnyCodable]?
     /// Who may mint sessions from this blueprint.
     public let invocableBy: AgentBlueprintsCreateRequestInvocableBy?
+    /// How sessions may be minted from this blueprint.
+    public let invocableAs: AgentBlueprintsCreateRequestInvocableAs?
     /// Token and session lifetimes for sessions minted from this blueprint.
     public let sessionSettings: AgentBlueprintsCreateRequestSessionSetting?
 
     public init(
         name: String,
         description: String? = nil,
-        permissions: [String]? = nil,
+        permissions: [AnyCodable]? = nil,
         invocableBy: AgentBlueprintsCreateRequestInvocableBy? = nil,
+        invocableAs: AgentBlueprintsCreateRequestInvocableAs? = nil,
         sessionSettings: AgentBlueprintsCreateRequestSessionSetting? = nil
     ) {
         self.name = name
         self.description = description
         self.permissions = permissions
         self.invocableBy = invocableBy
+        self.invocableAs = invocableAs
         self.sessionSettings = sessionSettings
     }
 
@@ -33,6 +38,7 @@ public struct AgentBlueprintsCreateRequest: Codable, Sendable, Equatable {
         case description
         case permissions
         case invocableBy = "invocable_by"
+        case invocableAs = "invocable_as"
         case sessionSettings = "session_settings"
     }
 }

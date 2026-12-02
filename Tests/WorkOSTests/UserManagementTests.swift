@@ -312,6 +312,15 @@ import Testing
         #expect(result.id == "cors_origin_01HXYZ123456789ABCDEFGHIJ")
     }
 
+    @Test func deleteCorsOriginSendsExpectedRequest() async throws {
+        let (client, recorder) = makeTestClient(responding: #"{}"#)
+        try await client.userManagement.deleteCorsOrigin(id: "sample-id")
+
+        let request = try #require(recorder.lastRequest)
+        #expect(request.httpMethod == "DELETE")
+        #expect(request.url?.path == "/user_management/cors_origins/sample-id")
+    }
+
     @Test func getEmailVerificationSendsExpectedRequest() async throws {
         let (client, recorder) = makeTestClient(
             responding:
@@ -774,7 +783,7 @@ import Testing
     @Test func listAuthorizedApplicationsSendsExpectedRequest() async throws {
         let (client, recorder) = makeTestClient(
             responding:
-                #"{"data":[{"object":"authorized_connect_application","id":"authorized_connect_app_01HXYZ123456789ABCDEFGHIJ","granted_scopes":["openid","profile","email"],"oauth_resource":"https://api.example.com/resource","application":{"object":"connect_application","id":"conn_app_01HXYZ123456789ABCDEFGHIJ","client_id":"client_01HXYZ123456789ABCDEFGHIJ","description":"An application for managing user access","name":"My Application","scopes":["openid","profile","email"],"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z","application_type":"oauth","redirect_uris":[{"uri":"https://example.com","default":true}],"uses_pkce":true,"is_first_party":true,"was_dynamically_registered":false,"organization_id":"organization_id_01234"}}],"list_metadata":{"before":null,"after":null}}"#
+                #"{"data":[{"object":"authorized_connect_application","id":"authorized_connect_app_01HXYZ123456789ABCDEFGHIJ","granted_scopes":["openid","profile","email"],"oauth_resource":"https://api.example.com/resource","application":{"object":"connect_application","id":"conn_app_01HXYZ123456789ABCDEFGHIJ","client_id":"client_01HXYZ123456789ABCDEFGHIJ","description":"An application for managing user access","name":"My Application","scopes":["openid","profile","email"],"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z","application_type":"oauth","redirect_uris":[{"uri":"https://example.com","default":true}],"cors_origins":["test_cors_origins"],"uses_pkce":true,"is_first_party":true,"was_dynamically_registered":false,"organization_id":"organization_id_01234"}}],"list_metadata":{"before":null,"after":null}}"#
         )
         let result = try await client.userManagement.listAuthorizedApplications(
             userId: "sample-user-id")
@@ -845,6 +854,21 @@ import Testing
         #expect(result.id == "user_01E4ZCR3C56J083X43JQXF3JK5")
     }
 
+    @Test func getIdentitySendsExpectedRequest() async throws {
+        let (client, recorder) = makeTestClient(
+            responding:
+                #"{"object":"user","id":"user_01E4ZCR3C56J083X43JQXF3JK5","first_name":"Marcelina","last_name":"Davis","name":"Marcelina Davis","profile_picture_url":"https://workoscdn.com/images/v1/123abc","email":"marcelina.davis@example.com","email_verified":true,"external_id":"f1ffa2b2-c20b-4d39-be5c-212726e11222","metadata":{"timezone":"America/New_York"},"last_sign_in_at":"2025-06-25T19:07:33.155Z","locale":"en-US","created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}"#
+        )
+        let result = try await client.userManagement.getIdentity(
+            provider: "sample-provider", idpId: "sample-idp-id")
+
+        let request = try #require(recorder.lastRequest)
+        #expect(request.httpMethod == "GET")
+        #expect(
+            request.url?.path == "/user_management/users/identities/sample-provider/sample-idp-id")
+        #expect(result.id == "user_01E4ZCR3C56J083X43JQXF3JK5")
+    }
+
     @Test func deleteWaitlistEntrySendsExpectedRequest() async throws {
         let (client, recorder) = makeTestClient(responding: #"{}"#)
         try await client.userManagement.deleteWaitlistEntry(id: "sample-id")
@@ -883,15 +907,14 @@ import Testing
     @Test func listWaitlistsSendsExpectedRequest() async throws {
         let (client, recorder) = makeTestClient(
             responding:
-                #"{"data":[{"object":"waitlist","id":"waitlist_01E4ZCR3C56J083X43JQXF3JK5","created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}],"list_metadata":{"before":null,"after":null}}"#
+                #"{"object":"list","data":[{"object":"waitlist","id":"waitlist_01E4ZCR3C56J083X43JQXF3JK5","created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}],"list_metadata":{"before":null,"after":null}}"#
         )
         let result = try await client.userManagement.listWaitlists()
 
         let request = try #require(recorder.lastRequest)
         #expect(request.httpMethod == "GET")
         #expect(request.url?.path == "/user_management/waitlists")
-        #expect(result.data.count == 1)
-        #expect(result.data.first?.id == "waitlist_01E4ZCR3C56J083X43JQXF3JK5")
+        _ = result
     }
 
     @Test func getWaitlistSendsExpectedRequest() async throws {

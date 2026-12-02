@@ -65,6 +65,15 @@ import Testing
         _ = result
     }
 
+    @Test func patchGroupRoleAssignmentsSendsExpectedRequest() async throws {
+        let (client, recorder) = makeTestClient(responding: #"{}"#)
+        try await client.authorization.patchGroupRoleAssignments(groupId: "sample-group-id")
+
+        let request = try #require(recorder.lastRequest)
+        #expect(request.httpMethod == "PATCH")
+        #expect(request.url?.path == "/authorization/groups/sample-group-id/role_assignments")
+    }
+
     @Test func deleteGroupRoleAssignmentsSendsExpectedRequest() async throws {
         let (client, recorder) = makeTestClient(responding: #"{}"#)
         try await client.authorization.deleteGroupRoleAssignments(
@@ -191,7 +200,7 @@ import Testing
     @Test func listRoleAssignmentsSendsExpectedRequest() async throws {
         let (client, recorder) = makeTestClient(
             responding:
-                #"{"data":[{"object":"role_assignment","id":"role_assignment_01HXYZ123456789ABCDEFGH","organization_membership_id":"om_01HXYZ123456789ABCDEFGHIJ","role":{"slug":"admin"},"resource":{"id":"authz_resource_01HXYZ123456789ABCDEFGH","external_id":"proj-456","resource_type_slug":"project"},"source":{"type":"direct","group_role_assignment_id":null},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}],"list_metadata":{"before":null,"after":null}}"#
+                #"{"data":[{"object":"role_assignment","id":"role_assignment_01HXYZ123456789ABCDEFGH","organization_membership_id":"om_01HXYZ123456789ABCDEFGHIJ","role":{"slug":"admin"},"resource":{"id":"authz_resource_01HXYZ123456789ABCDEFGH","external_id":"proj-456","resource_type_slug":"project"},"source":{"type":"direct","group_role_assignment_id":null,"group":null},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}],"list_metadata":{"before":null,"after":null}}"#
         )
         let result = try await client.authorization.listRoleAssignments(
             organizationMembershipId: "sample-organization-membership-id")
@@ -209,7 +218,7 @@ import Testing
     @Test func assignRoleSendsExpectedRequest() async throws {
         let (client, recorder) = makeTestClient(
             responding:
-                #"{"object":"role_assignment","id":"role_assignment_01HXYZ123456789ABCDEFGH","organization_membership_id":"om_01HXYZ123456789ABCDEFGHIJ","role":{"slug":"admin"},"resource":{"id":"authz_resource_01HXYZ123456789ABCDEFGH","external_id":"proj-456","resource_type_slug":"project"},"source":{"type":"direct","group_role_assignment_id":null},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}"#
+                #"{"object":"role_assignment","id":"role_assignment_01HXYZ123456789ABCDEFGH","organization_membership_id":"om_01HXYZ123456789ABCDEFGHIJ","role":{"slug":"admin"},"resource":{"id":"authz_resource_01HXYZ123456789ABCDEFGH","external_id":"proj-456","resource_type_slug":"project"},"source":{"type":"direct","group_role_assignment_id":null,"group":null},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}"#
         )
         let result = try await client.authorization.assignRole(
             organizationMembershipId: "sample-organization-membership-id",
@@ -225,6 +234,19 @@ import Testing
         let json = try JSONSerialization.jsonObject(with: body) as? [String: Any]
         #expect(json?["role_slug"] != nil)
         #expect(result.id == "role_assignment_01HXYZ123456789ABCDEFGH")
+    }
+
+    @Test func updateRoleAssignmentsSendsExpectedRequest() async throws {
+        let (client, recorder) = makeTestClient(responding: #"{}"#)
+        try await client.authorization.updateRoleAssignments(
+            organizationMembershipId: "sample-organization-membership-id")
+
+        let request = try #require(recorder.lastRequest)
+        #expect(request.httpMethod == "PATCH")
+        #expect(
+            request.url?.path
+                == "/authorization/organization_memberships/sample-organization-membership-id/role_assignments"
+        )
     }
 
     @Test func removeRoleSendsExpectedRequest() async throws {
@@ -335,7 +357,7 @@ import Testing
     @Test func listRoleAssignmentsForResourceByExternalIdSendsExpectedRequest() async throws {
         let (client, recorder) = makeTestClient(
             responding:
-                #"{"data":[{"object":"role_assignment","id":"role_assignment_01HXYZ123456789ABCDEFGH","organization_membership_id":"om_01HXYZ123456789ABCDEFGHIJ","role":{"slug":"admin"},"resource":{"id":"authz_resource_01HXYZ123456789ABCDEFGH","external_id":"proj-456","resource_type_slug":"project"},"source":{"type":"direct","group_role_assignment_id":null},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}],"list_metadata":{"before":null,"after":null}}"#
+                #"{"data":[{"object":"role_assignment","id":"role_assignment_01HXYZ123456789ABCDEFGH","organization_membership_id":"om_01HXYZ123456789ABCDEFGHIJ","role":{"slug":"admin"},"resource":{"id":"authz_resource_01HXYZ123456789ABCDEFGH","external_id":"proj-456","resource_type_slug":"project"},"source":{"type":"direct","group_role_assignment_id":null,"group":null},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}],"list_metadata":{"before":null,"after":null}}"#
         )
         let result = try await client.authorization.listRoleAssignmentsForResourceByExternalId(
             organizationId: "sample-organization-id", resourceTypeSlug: "sample-resource-type-slug",
@@ -639,7 +661,7 @@ import Testing
     @Test func listRoleAssignmentsForResourceSendsExpectedRequest() async throws {
         let (client, recorder) = makeTestClient(
             responding:
-                #"{"data":[{"object":"role_assignment","id":"role_assignment_01HXYZ123456789ABCDEFGH","organization_membership_id":"om_01HXYZ123456789ABCDEFGHIJ","role":{"slug":"admin"},"resource":{"id":"authz_resource_01HXYZ123456789ABCDEFGH","external_id":"proj-456","resource_type_slug":"project"},"source":{"type":"direct","group_role_assignment_id":null},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}],"list_metadata":{"before":null,"after":null}}"#
+                #"{"data":[{"object":"role_assignment","id":"role_assignment_01HXYZ123456789ABCDEFGH","organization_membership_id":"om_01HXYZ123456789ABCDEFGHIJ","role":{"slug":"admin"},"resource":{"id":"authz_resource_01HXYZ123456789ABCDEFGH","external_id":"proj-456","resource_type_slug":"project"},"source":{"type":"direct","group_role_assignment_id":null,"group":null},"created_at":"2026-01-15T12:00:00.000Z","updated_at":"2026-01-15T12:00:00.000Z"}],"list_metadata":{"before":null,"after":null}}"#
         )
         let result = try await client.authorization.listRoleAssignmentsForResource(
             resourceId: "sample-resource-id")
