@@ -141,7 +141,7 @@ let url = try await signIn.start()
 let response = try await signIn.complete(callbackURL: callbackURL)
 ```
 
-`signIn` throws `AuthKitSignInError.canceled` when the user closes the browser, `.denied` for an OAuth error, and `.stateMismatch` for a redirect that does not belong to the pending sign-in. A failed code exchange throws its `WorkOSError`. On watchOS and tvOS, only `start` and `complete` are available.
+`signIn` throws `AuthKitSignInError.canceled` when the user closes the browser, `.denied` for an OAuth error, and `.stateMismatch` for a redirect that does not belong to the pending sign-in. A failed code exchange throws its `WorkOSError`. On watchOS, tvOS, and Mac Catalyst, only `start` and `complete` are available. Present the URL yourself and pass the callback URL to `complete`.
 
 ### WorkOS API in a trusted environment
 
