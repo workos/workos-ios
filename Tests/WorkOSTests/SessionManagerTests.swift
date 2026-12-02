@@ -29,6 +29,12 @@ import Testing
         try! Coding.makeEncoder().encode(session)
     }
 
+    /// The stored session, decoded, so a comparison does not depend on key order.
+    private static func decoded(_ store: InMemorySessionStore) async throws -> SessionData? {
+        guard let data = try await store.load() else { return nil }
+        return try Coding.makeDecoder().decode(SessionData.self, from: data)
+    }
+
     private static func makeManager(
         stubs: [MockURLProtocol.Stub] = [],
         store: any SessionStore = InMemorySessionStore(),
@@ -258,7 +264,7 @@ import Testing
         }
         #expect(kept == session)
         #expect(failure.outcome == .notSent)
-        #expect(try await store.load() == Self.encoded(session))
+        #expect(try await Self.decoded(store) == session)
         #expect(await manager.state == .signedIn(session))
 
         await #expect(throws: WorkOSError.self) {
