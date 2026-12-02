@@ -14,6 +14,13 @@ final class MockURLProtocol: URLProtocol {
         let statusCode: Int
         let data: Data
         let headers: [String: String]
+        /// When set, the load fails with this error instead of a response.
+        var error: URLError? = nil
+
+        /// A stub that fails the load with the given `URLError` code.
+        static func failing(_ code: URLError.Code) -> Stub {
+            Stub(statusCode: 0, data: Data(), headers: [:], error: URLError(code))
+        }
     }
 
     private static let lock = NSLock()
@@ -49,6 +56,10 @@ final class MockURLProtocol: URLProtocol {
     override func startLoading() {
         let host = request.url?.host ?? ""
         let stub = MockURLProtocol.consume(host: host, request: request)
+        if let error = stub.error {
+            client?.urlProtocol(self, didFailWithError: error)
+            return
+        }
         let response = HTTPURLResponse(
             url: request.url ?? URL(string: "https://example.test")!,
             statusCode: stub.statusCode,

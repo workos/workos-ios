@@ -70,9 +70,16 @@ Store `authorization.codeVerifier` securely until the callback completes, and ve
 Refresh the session with the same public client; no API key or client secret is sent:
 
 ```swift
-let refreshed = try await workos.authenticateWithRefreshToken(
-    refreshToken: storedRefreshToken
-)
+do {
+    let refreshed = try await workos.authenticateWithRefreshToken(
+        refreshToken: storedRefreshToken
+    )
+    // Persist refreshed.accessToken and refreshed.refreshToken.
+} catch WorkOSError.badRequest(let apiError) where apiError.code == "invalid_grant" {
+    // The refresh token is expired, revoked, or retired. Sign the user out.
+} catch WorkOSError.network {
+    // Keep the stored session and try again later.
+}
 ```
 
 Store the returned access token and refresh token in the Keychain, replacing the previous tokens after each successful refresh. Retry transient network, rate-limit, and server failures without clearing the session; a terminal `invalid_grant` requires signing in again.
