@@ -244,7 +244,9 @@ public actor SessionManager {
             try await persist(refreshed)
             return .refreshed(refreshed)
         } catch let error as WorkOSError {
-            if case .badRequest(let apiError) = error, apiError.code == "invalid_grant" {
+            // Match on the code, not on the case: the API sends `invalid_grant`
+            // as a 400 today, and the rule must survive a status change.
+            if error.apiError?.code == "invalid_grant" {
                 try await store.clear()
                 publish(.signedOut)
                 return .signedOut(cause: error)
