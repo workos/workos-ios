@@ -34,7 +34,9 @@ targets: [
     .target(
         name: "YourApp",
         dependencies: [
-            .product(name: "WorkOS", package: "workos-ios")
+            .product(name: "WorkOS", package: "workos-ios"),
+        // Native sign-in: the web authentication session and Keychain stores.
+        .product(name: "WorkOSAuthKit", package: "workos-ios"),
         ]
     )
 ]
@@ -107,6 +109,36 @@ if let accessToken = try await sessions.accessToken() {
 
 > [!IMPORTANT]
 > Never include a WorkOS API key in an iOS, macOS, watchOS, tvOS, or visionOS app. API keys must only be used in trusted server environments.
+
+### Native sign-in on iOS
+
+The `WorkOSAuthKit` product runs the whole sign-in: it builds the authorization URL with PKCE, opens it in a web authentication session, checks the redirect, and exchanges the code. It keeps the pending sign-in in the Keychain while the browser is open, so a redirect that arrives in a new launch still completes.
+
+```swift
+import WorkOS
+import WorkOSAuthKit
+
+let workos = PublicClient(clientID: "client_...")
+let sessions = SessionManager(
+    client: workos, store: KeychainSessionStore(account: "client_..."))
+let signIn = AuthKitSignIn(
+    client: workos, redirectUri: "myapp://callback", sessions: sessions)
+
+// From a button handler. The session manager is signed in on success.
+let response = try await signIn.signIn()
+```
+
+Register the redirect URI in the WorkOS dashboard and its scheme (`myapp`) in your app's `Info.plist` under `CFBundleURLTypes`. The web authentication session matches the redirect by that scheme.
+
+For an `https` redirect that a universal link delivers to your app, present the URL yourself and finish with the redirect:
+
+```swift
+let url = try await signIn.start()
+// Open url. When your app receives the callback URL:
+let response = try await signIn.complete(callbackURL: callbackURL)
+```
+
+`signIn` throws `AuthKitSignInError.canceled` when the user closes the browser, `.denied` for an OAuth error, and `.stateMismatch` for a redirect that does not belong to the pending sign-in. A failed code exchange throws its `WorkOSError`. On watchOS and tvOS, only `start` and `complete` are available.
 
 ### WorkOS API in a trusted environment
 

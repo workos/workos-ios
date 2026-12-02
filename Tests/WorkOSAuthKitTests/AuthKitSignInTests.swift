@@ -1,0 +1,201 @@
+// @oagen-ignore-file — hand-maintained; oagen must never overwrite this file.
+
+import Foundation
+import Testing
+
+@testable import WorkOS
+@testable import WorkOSAuthKit
+
+@Suite struct AuthKitSignInTests {
+    private static let redirectUri = "myapp://callback"
+
+    private static func makeSignIn(
+        stubs: [MockURLProtocol.Stub] = [],
+        store: InMemoryPKCEStateStore = InMemoryPKCEStateStore(),
+        sessions: SessionManager? = nil
+    ) -> (AuthKitSignIn, RequestRecorder, InMemoryPKCEStateStore) {
+        let (client, recorder) = makePublicClient(stubs: stubs)
+        let signIn = AuthKitSignIn(
+            client: client, redirectUri: redirectUri, sessions: sessions, stateStore: store)
+        return (signIn, recorder, store)
+    }
+
+    private static func callback(code: String = "code_123", state: String?) -> URL {
+        var components = URLComponents(string: redirectUri)!
+        var items = [URLQueryItem(name: "code", value: code)]
+        if let state {
+            items.append(URLQueryItem(name: "state", value: state))
+        }
+        components.queryItems = items
+        return components.url!
+    }
+
+    @Test func startPersistsThePendingSignInThatMatchesTheURL() async throws {
+        let (signIn, recorder, store) = Self.makeSignIn()
+
+        let url = try await signIn.start(options: .init(provider: "authkit"))
+
+        let query = queryDictionary(of: url)
+        let pending = try #require(try await store.load())
+        #expect(query["state"] == pending.state)
+        #expect(query["code_challenge_method"] == "S256")
+        #expect(query["provider"] == "authkit")
+        #expect(query["redirect_uri"] == Self.redirectUri)
+        #expect(pending.redirectUri == Self.redirectUri)
+        #expect(pending.codeVerifier.count >= 43)
+        #expect(await signIn.isPending)
+        #expect(recorder.allRequests.isEmpty)
+    }
+
+    @Test func thePendingSignInSurvivesANewInstance() async throws {
+        let store = InMemoryPKCEStateStore()
+        let (first, _, _) = Self.makeSignIn(store: store)
+        _ = try await first.start()
+        let pending = try #require(try await store.load())
+
+        let (second, recorder, _) = Self.makeSignIn(stubs: [successStub()], store: store)
+        let response = try await second.complete(callbackURL: Self.callback(state: pending.state))
+
+        #expect(response.refreshToken == "yAjhKk123NLIjdrBdGZPf8pLIDvK")
+        #expect(recorder.allRequests.count == 1)
+    }
+
+    @Test func completeExchangesTheCodeWithTheVerifierAndNoSecret() async throws {
+        let (signIn, recorder, store) = Self.makeSignIn(stubs: [successStub()])
+        _ = try await signIn.start()
+        let pending = try #require(try await store.load())
+
+        _ = try await signIn.complete(
+            callbackURL: Self.callback(code: "code_abc", state: pending.state))
+
+        let request = try #require(recorder.allRequests.first)
+        #expect(request.url?.path == "/user_management/authenticate")
+        let body = try #require(recorder.lastBody)
+        let json = try JSONSerialization.jsonObject(with: body) as? [String: Any]
+        #expect(json?["grant_type"] as? String == "authorization_code")
+        #expect(json?["code"] as? String == "code_abc")
+        #expect(json?["code_verifier"] as? String == pending.codeVerifier)
+        #expect(json?["client_id"] as? String == "client_public_123")
+        #expect(json?["client_secret"] == nil)
+        #expect(try await store.load() == nil)
+        #expect(!(await signIn.isPending))
+    }
+
+    @Test func aMismatchedStateThrowsAndClears() async throws {
+        let (signIn, recorder, store) = Self.makeSignIn(stubs: [successStub()])
+        _ = try await signIn.start()
+
+        await #expect(throws: AuthKitSignInError.stateMismatch) {
+            _ = try await signIn.complete(callbackURL: Self.callback(state: "someone-else"))
+        }
+        #expect(try await store.load() == nil)
+        #expect(recorder.allRequests.isEmpty)
+    }
+
+    @Test func aMissingStateCountsAsAMismatch() async throws {
+        let (signIn, _, store) = Self.makeSignIn(stubs: [successStub()])
+        _ = try await signIn.start()
+
+        await #expect(throws: AuthKitSignInError.stateMismatch) {
+            _ = try await signIn.complete(callbackURL: Self.callback(state: nil))
+        }
+        #expect(try await store.load() == nil)
+    }
+
+    @Test func anErrorCallbackThrowsDenied() async throws {
+        let (signIn, recorder, store) = Self.makeSignIn()
+        _ = try await signIn.start()
+        let url = URL(
+            string:
+                "\(Self.redirectUri)?error=access_denied&error_description=The%20user%20said%20no")!
+
+        await #expect(
+            throws: AuthKitSignInError.denied(
+                error: "access_denied", description: "The user said no")
+        ) {
+            _ = try await signIn.complete(callbackURL: url)
+        }
+        #expect(try await store.load() == nil)
+        #expect(recorder.allRequests.isEmpty)
+    }
+
+    @Test func aCallbackWithNeitherCodeNorErrorThrowsAndClears() async throws {
+        let (signIn, _, store) = Self.makeSignIn()
+        _ = try await signIn.start()
+
+        await #expect(throws: AuthKitSignInError.invalidCallback) {
+            _ = try await signIn.complete(callbackURL: URL(string: "\(Self.redirectUri)?foo=bar")!)
+        }
+        #expect(try await store.load() == nil)
+    }
+
+    @Test func completeWithNothingPendingThrows() async throws {
+        let (signIn, recorder, _) = Self.makeSignIn(stubs: [successStub()])
+
+        await #expect(throws: AuthKitSignInError.noPendingSignIn) {
+            _ = try await signIn.complete(callbackURL: Self.callback(state: "any"))
+        }
+        #expect(recorder.allRequests.isEmpty)
+    }
+
+    @Test func aFailedExchangePropagatesTheAPIErrorAndClears() async throws {
+        let errorBody =
+            #"{"error":"invalid_grant","error_description":"The code was already used."}"#
+        let (signIn, _, store) = Self.makeSignIn(stubs: [
+            MockURLProtocol.Stub(statusCode: 400, data: Data(errorBody.utf8), headers: [:])
+        ])
+        _ = try await signIn.start()
+        let pending = try #require(try await store.load())
+
+        await #expect {
+            _ = try await signIn.complete(callbackURL: Self.callback(state: pending.state))
+        } throws: { error in
+            guard case .badRequest(let apiError) = error as? WorkOSError else { return false }
+            return apiError.code == "invalid_grant"
+        }
+        #expect(try await store.load() == nil)
+    }
+
+    @Test func completeSignsInToTheSessionManager() async throws {
+        let sessionStore = InMemorySessionStore()
+        let (client, _) = makePublicClient(stubs: [successStub()])
+        let sessions = SessionManager(client: client, store: sessionStore)
+        let store = InMemoryPKCEStateStore()
+        let signIn = AuthKitSignIn(
+            client: client, redirectUri: Self.redirectUri, sessions: sessions, stateStore: store)
+        _ = try await signIn.start()
+        let pending = try #require(try await store.load())
+
+        let response = try await signIn.complete(callbackURL: Self.callback(state: pending.state))
+
+        #expect(
+            await sessions.state
+                == .signedIn(
+                    SessionData(
+                        accessToken: response.accessToken, refreshToken: response.refreshToken,
+                        user: response.user, impersonator: response.impersonator)))
+        #expect(try await sessionStore.load() != nil)
+    }
+
+    @Test func cancelClearsThePendingSignIn() async throws {
+        let (signIn, _, store) = Self.makeSignIn()
+        _ = try await signIn.start()
+
+        try await signIn.cancel()
+
+        #expect(try await store.load() == nil)
+        #expect(!(await signIn.isPending))
+    }
+
+    @Test func redirectCallbackParsesCodeStateAndErrors() throws {
+        #expect(
+            try RedirectCallback.parse(URL(string: "myapp://callback?code=c&state=s")!)
+                == .code("c", state: "s"))
+        #expect(
+            try RedirectCallback.parse(URL(string: "myapp://callback?error=e")!)
+                == .denied(error: "e", description: nil))
+        #expect(throws: AuthKitSignInError.invalidCallback) {
+            _ = try RedirectCallback.parse(URL(string: "myapp://callback")!)
+        }
+    }
+}

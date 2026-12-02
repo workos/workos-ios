@@ -1,0 +1,146 @@
+// @oagen-ignore-file — hand-maintained; oagen must never overwrite this file.
+
+import Foundation
+import WorkOS
+
+/// Signs a user in with AuthKit from a native app: builds the authorization
+/// URL with PKCE, opens it in a web authentication session, and exchanges the
+/// code the redirect brings back. No client secret is involved.
+///
+/// ```swift
+/// let workos = PublicClient(clientID: "client_...")
+/// let sessions = SessionManager(
+///     client: workos, store: KeychainSessionStore(account: "client_..."))
+/// let signIn = AuthKitSignIn(
+///     client: workos, redirectUri: "myapp://callback", sessions: sessions)
+///
+/// let response = try await signIn.signIn()
+/// ```
+///
+/// The pending sign-in (verifier, state, redirect URI) is written to the
+/// `PKCEStateStore` before the browser opens, so a redirect that arrives in a
+/// new launch can still finish through `complete(callbackURL:)`. The store is
+/// cleared on every terminal path: success, a denied or mismatched callback,
+/// a cancel, and a failed exchange. After a failed exchange, start again.
+///
+/// The actor itself is not tied to the main thread. The web authentication
+/// session is created and started on the main actor, as the system requires.
+/// `signIn` exists on iOS, macOS, and visionOS. On watchOS and tvOS, present
+/// the URL from `start(options:)` yourself and call `complete(callbackURL:)`.
+public actor AuthKitSignIn {
+    private let client: PublicClient
+    private let redirectUri: String
+    /// The redirect URI, for the web-session extension in another file.
+    var redirectUriForSession: String { redirectUri }
+    private let sessions: SessionManager?
+    private let stateStore: any PKCEStateStore
+    private let now: @Sendable () -> Date
+
+    /// - Parameters:
+    ///   - client: The public client that builds the URL and exchanges the code.
+    ///   - redirectUri: The redirect URI registered for the application, for
+    ///     example `myapp://callback`. Its scheme is the callback scheme.
+    ///   - sessions: When set, a successful exchange also signs in here.
+    ///   - stateStore: Where the pending sign-in waits for the redirect.
+    public init(
+        client: PublicClient,
+        redirectUri: String,
+        sessions: SessionManager? = nil,
+        stateStore: any PKCEStateStore = KeychainPKCEStateStore()
+    ) {
+        self.init(
+            client: client, redirectUri: redirectUri, sessions: sessions,
+            stateStore: stateStore, now: Date.init)
+    }
+
+    init(
+        client: PublicClient,
+        redirectUri: String,
+        sessions: SessionManager?,
+        stateStore: any PKCEStateStore,
+        now: @escaping @Sendable () -> Date
+    ) {
+        self.client = client
+        self.redirectUri = redirectUri
+        self.sessions = sessions
+        self.stateStore = stateStore
+        self.now = now
+    }
+
+    /// Whether a sign-in waits for its redirect. A store failure reads as
+    /// `false`.
+    public var isPending: Bool {
+        get async {
+            (try? await stateStore.load()) != nil
+        }
+    }
+
+    /// Build the authorization URL and persist the pending sign-in. For an app
+    /// that presents the URL itself and later calls `complete(callbackURL:)`.
+    public func start(options: AuthorizationOptions = .init()) async throws -> URL {
+        let result = try client.getAuthorizationUrlWithPKCE(
+            redirectUri: redirectUri,
+            provider: options.provider,
+            connectionId: options.connectionId,
+            organizationId: options.organizationId,
+            domainHint: options.domainHint,
+            loginHint: options.loginHint,
+            screenHint: options.screenHint
+        )
+        try await stateStore.save(
+            PendingSignIn(
+                codeVerifier: result.codeVerifier, state: result.state, redirectUri: redirectUri,
+                startedAt: now()))
+        return result.url
+    }
+
+    /// Finish a sign-in from the redirect URL: check the state, exchange the
+    /// code with the persisted verifier, and sign in to `sessions` when set.
+    ///
+    /// Throws `AuthKitSignInError.noPendingSignIn` with nothing in the store,
+    /// `.denied` for an OAuth error, `.stateMismatch` when the state differs,
+    /// `.invalidCallback` for a URL with neither code nor error, and the
+    /// `WorkOSError` of a failed exchange. The pending sign-in is cleared on
+    /// each of these paths.
+    public func complete(callbackURL: URL) async throws -> AuthenticateResponse {
+        guard let pending = try await stateStore.load() else {
+            throw AuthKitSignInError.noPendingSignIn
+        }
+        let callback: RedirectCallback
+        do {
+            callback = try RedirectCallback.parse(callbackURL)
+        } catch {
+            try await stateStore.clear()
+            throw error
+        }
+        switch callback {
+        case .denied(let error, let description):
+            try await stateStore.clear()
+            throw AuthKitSignInError.denied(error: error, description: description)
+        case .code(let code, let state):
+            guard state == pending.state else {
+                try await stateStore.clear()
+                throw AuthKitSignInError.stateMismatch
+            }
+            let response: AuthenticateResponse
+            do {
+                response = try await client.authenticateWithCode(
+                    code: code, codeVerifier: pending.codeVerifier)
+                if let sessions {
+                    try await sessions.signIn(response)
+                }
+            } catch {
+                try await stateStore.clear()
+                throw error
+            }
+            try await stateStore.clear()
+            return response
+        }
+    }
+
+    /// Drop the pending sign-in, for example when the app returns to the
+    /// foreground without a redirect.
+    public func cancel() async throws {
+        try await stateStore.clear()
+    }
+}

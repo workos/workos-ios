@@ -12,7 +12,8 @@ let package = Package(
         .visionOS(.v1),
     ],
     products: [
-        .library(name: "WorkOS", targets: ["WorkOS"])
+        .library(name: "WorkOS", targets: ["WorkOS"]),
+        .library(name: "WorkOSAuthKit", targets: ["WorkOSAuthKit"]),
     ],
     dependencies: [
         .package(url: "https://github.com/swiftlang/swift-docc-plugin", from: "1.1.0")
@@ -20,6 +21,11 @@ let package = Package(
     targets: [
         .target(name: "WorkOS"),
         .testTarget(name: "WorkOSTests", dependencies: ["WorkOS"]),
+        // Native sign-in for apps: the web authentication session, the
+        // persisted PKCE state, and Keychain-backed stores. Separate from the
+        // core so an app that only calls the API does not link it.
+        .target(name: "WorkOSAuthKit", dependencies: ["WorkOS"]),
+        .testTarget(name: "WorkOSAuthKitTests", dependencies: ["WorkOSAuthKit", "WorkOS"]),
     ],
     swiftLanguageModes: [.v5]
 )
