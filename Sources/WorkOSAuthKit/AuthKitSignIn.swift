@@ -20,8 +20,10 @@ import WorkOS
 /// The pending sign-in (verifier, state, redirect URI) is written to the
 /// `PKCEStateStore` before the browser opens, so a redirect that arrives in a
 /// new launch can still finish through `complete(callbackURL:)`. The store is
-/// cleared on every terminal path: success, a denied or mismatched callback,
-/// a cancel, and a failed exchange. After a failed exchange, start again.
+/// cleared on every terminal path: success, a denied callback, a cancel, and
+/// a failed exchange. After a failed exchange, start again. A callback that
+/// does not carry the pending `state` is rejected and the sign-in stays
+/// pending, so a stray URL cannot cancel a sign-in that is in progress.
 ///
 /// The actor itself is not tied to the main thread. The web authentication
 /// session is created and started on the main actor, as the system requires.
@@ -104,11 +106,15 @@ public actor AuthKitSignIn {
     /// Finish a sign-in from the redirect URL: check the state, exchange the
     /// code with the persisted verifier, and sign in to `sessions` when set.
     ///
-    /// Throws `AuthKitSignInError.noPendingSignIn` with nothing in the store,
-    /// `.denied` for an OAuth error, `.stateMismatch` when the state differs,
-    /// `.invalidCallback` for a URL with neither code nor error, and the
-    /// `WorkOSError` of a failed exchange. The pending sign-in is cleared on
-    /// each of these paths.
+    /// A callback is accepted only when its `state` matches the pending
+    /// record. Throws `AuthKitSignInError.noPendingSignIn` with nothing in
+    /// the store; `.stateMismatch` for a code with a different or missing
+    /// state; `.invalidCallback` for a URL with neither code nor error, or
+    /// with an error that does not carry the pending state; `.denied` for an
+    /// error with the pending state; and the `WorkOSError` of a failed
+    /// exchange. Only `.denied` and the failed exchange clear the pending
+    /// sign-in. The other rejections keep it, so the real callback can still
+    /// complete it.
     ///
     /// The attempt owns the pending sign-in it loaded. If another `start` or a
     /// `cancel` replaced or removed that record while the exchange ran, the
@@ -118,20 +124,17 @@ public actor AuthKitSignIn {
         guard let pending = try await stateStore.load() else {
             throw AuthKitSignInError.noPendingSignIn
         }
-        let callback: RedirectCallback
-        do {
-            callback = try RedirectCallback.parse(callbackURL)
-        } catch {
-            try await clearIfOwned(by: pending)
-            throw error
-        }
-        switch callback {
-        case .denied(let error, let description):
+        // A URL with neither code nor error is unrelated; the sign-in stays
+        // pending.
+        switch try RedirectCallback.parse(callbackURL) {
+        case .denied(let error, let description, let state):
+            guard state == pending.state else {
+                throw AuthKitSignInError.invalidCallback
+            }
             try await clearIfOwned(by: pending)
             throw AuthKitSignInError.denied(error: error, description: description)
         case .code(let code, let state):
             guard state == pending.state else {
-                try await clearIfOwned(by: pending)
                 throw AuthKitSignInError.stateMismatch
             }
             let response: AuthenticateResponse

@@ -20,6 +20,21 @@ import Testing
         return (signIn, recorder, store)
     }
 
+    private static func errorCallback(
+        error: String = "access_denied", description: String? = "The user said no", state: String?
+    ) -> URL {
+        var components = URLComponents(string: redirectUri)!
+        var items = [URLQueryItem(name: "error", value: error)]
+        if let description {
+            items.append(URLQueryItem(name: "error_description", value: description))
+        }
+        if let state {
+            items.append(URLQueryItem(name: "state", value: state))
+        }
+        components.queryItems = items
+        return components.url!
+    }
+
     private static func callback(code: String = "code_123", state: String?) -> URL {
         var components = URLComponents(string: redirectUri)!
         var items = [URLQueryItem(name: "code", value: code)]
@@ -81,52 +96,76 @@ import Testing
         #expect(!(await signIn.isPending))
     }
 
-    @Test func aMismatchedStateThrowsAndClears() async throws {
+    @Test func aMismatchedStateThrowsAndKeepsTheSignInPending() async throws {
         let (signIn, recorder, store) = Self.makeSignIn(stubs: [successStub()])
         _ = try await signIn.start()
+        let pending = try #require(try await store.load())
 
         await #expect(throws: AuthKitSignInError.stateMismatch) {
             _ = try await signIn.complete(callbackURL: Self.callback(state: "someone-else"))
         }
-        #expect(try await store.load() == nil)
+        #expect(try await store.load() == pending)
+        #expect(await signIn.isPending)
         #expect(recorder.allRequests.isEmpty)
+
+        // The real callback still completes the attempt.
+        let response = try await signIn.complete(callbackURL: Self.callback(state: pending.state))
+        #expect(response.user.id == "user_01E4ZCR3C56J083X43JQXF3JK5")
+        #expect(try await store.load() == nil)
     }
 
     @Test func aMissingStateCountsAsAMismatch() async throws {
-        let (signIn, _, store) = Self.makeSignIn(stubs: [successStub()])
+        let (signIn, recorder, store) = Self.makeSignIn(stubs: [successStub()])
         _ = try await signIn.start()
+        let pending = try #require(try await store.load())
 
         await #expect(throws: AuthKitSignInError.stateMismatch) {
             _ = try await signIn.complete(callbackURL: Self.callback(state: nil))
         }
-        #expect(try await store.load() == nil)
+        #expect(try await store.load() == pending)
+        #expect(recorder.allRequests.isEmpty)
     }
 
-    @Test func anErrorCallbackThrowsDenied() async throws {
+    @Test func anErrorCallbackWithThePendingStateThrowsDeniedAndClears() async throws {
         let (signIn, recorder, store) = Self.makeSignIn()
         _ = try await signIn.start()
-        let url = URL(
-            string:
-                "\(Self.redirectUri)?error=access_denied&error_description=The%20user%20said%20no")!
+        let pending = try #require(try await store.load())
 
         await #expect(
             throws: AuthKitSignInError.denied(
                 error: "access_denied", description: "The user said no")
         ) {
-            _ = try await signIn.complete(callbackURL: url)
+            _ = try await signIn.complete(callbackURL: Self.errorCallback(state: pending.state))
         }
         #expect(try await store.load() == nil)
         #expect(recorder.allRequests.isEmpty)
     }
 
-    @Test func aCallbackWithNeitherCodeNorErrorThrowsAndClears() async throws {
+    @Test func anErrorCallbackWithoutThePendingStateIsUnrelated() async throws {
         let (signIn, _, store) = Self.makeSignIn()
         _ = try await signIn.start()
+        let pending = try #require(try await store.load())
+
+        await #expect(throws: AuthKitSignInError.invalidCallback) {
+            _ = try await signIn.complete(callbackURL: Self.errorCallback(state: nil))
+        }
+        await #expect(throws: AuthKitSignInError.invalidCallback) {
+            _ = try await signIn.complete(callbackURL: Self.errorCallback(state: "someone-else"))
+        }
+        #expect(try await store.load() == pending)
+        #expect(await signIn.isPending)
+    }
+
+    @Test func aCallbackWithNeitherCodeNorErrorThrowsAndKeepsTheSignInPending() async throws {
+        let (signIn, _, store) = Self.makeSignIn()
+        _ = try await signIn.start()
+        let pending = try #require(try await store.load())
 
         await #expect(throws: AuthKitSignInError.invalidCallback) {
             _ = try await signIn.complete(callbackURL: URL(string: "\(Self.redirectUri)?foo=bar")!)
         }
-        #expect(try await store.load() == nil)
+        #expect(try await store.load() == pending)
+        #expect(await signIn.isPending)
     }
 
     @Test func completeWithNothingPendingThrows() async throws {
@@ -267,7 +306,10 @@ import Testing
                 == .code("c", state: "s"))
         #expect(
             try RedirectCallback.parse(URL(string: "myapp://callback?error=e")!)
-                == .denied(error: "e", description: nil))
+                == .denied(error: "e", description: nil, state: nil))
+        #expect(
+            try RedirectCallback.parse(URL(string: "myapp://callback?error=e&state=s")!)
+                == .denied(error: "e", description: nil, state: "s"))
         #expect(throws: AuthKitSignInError.invalidCallback) {
             _ = try RedirectCallback.parse(URL(string: "myapp://callback")!)
         }

@@ -7,10 +7,12 @@ import Foundation
 public enum AuthKitSignInError: Error, Sendable, Equatable {
     /// The user closed the browser before the redirect.
     case canceled
-    /// The redirect carried a `state` that does not match the pending
-    /// sign-in. The pending sign-in is cleared.
+    /// The redirect carried a code with a `state` that does not match the
+    /// pending sign-in, or no `state`. The pending sign-in is kept, so the
+    /// real redirect can still complete it.
     case stateMismatch
-    /// The redirect carried an OAuth `error` instead of a code.
+    /// The redirect carried an OAuth `error` with the pending `state`. The
+    /// pending sign-in is cleared.
     case denied(error: String, description: String?)
     /// `complete` was called with no pending sign-in in the store.
     case noPendingSignIn
@@ -18,7 +20,9 @@ public enum AuthKitSignInError: Error, Sendable, Equatable {
     /// exchange ran. Its result was discarded: nothing was signed in and the
     /// newer pending sign-in was left in place.
     case superseded
-    /// The redirect carried neither a code nor an error.
+    /// The redirect does not belong to the pending sign-in: it carried neither
+    /// a code nor an error, or an error without the pending `state`. The
+    /// pending sign-in is kept.
     case invalidCallback
     /// This platform cannot present a web authentication session, or no
     /// presentation context was available for it.
