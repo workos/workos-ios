@@ -142,6 +142,30 @@ private struct EmptyBody: Codable {}
         #expect(recorder.allRequests.count == 2)
     }
 
+    /// A lost response on the first attempt, then a refused connect on the
+    /// retry. The first attempt may have been processed, so the call must keep
+    /// reporting an unknown outcome. `.notSent` here would tell the caller a
+    /// retry is safe when it may run the operation twice.
+    @Test func unknownOutcomeStaysUnknownWhenALaterRetryIsNotSent() async throws {
+        let (client, recorder) = makeTestClient(
+            stubs: [.failing(.networkConnectionLost), .failing(.cannotConnectToHost)],
+            maxRetries: 1)
+        do {
+            _ = try await client.transport.request(
+                method: "POST", path: "things", query: [], body: nil, options: nil,
+                as: EmptyBody.self)
+            Issue.record("expected a network failure to be thrown")
+        } catch let error as WorkOSError {
+            guard case .network(let failure) = error else {
+                Issue.record("expected WorkOSError.network, got \(error)")
+                return
+            }
+            #expect(failure.outcome == .unknown)
+            #expect(failure.error.code == .cannotConnectToHost)
+        }
+        #expect(recorder.allRequests.count == 2)
+    }
+
     /// The metrics decide when URLSession recorded a network phase. The code
     /// decides only when it did not.
     @Test func outcomeClassificationPrefersMetricsOverErrorCode() {

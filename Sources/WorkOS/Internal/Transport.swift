@@ -147,6 +147,11 @@ public struct Transport: Sendable {
         }
 
         var attempt = 0
+        // Once any attempt may have reached the server, the whole call's
+        // outcome is unknown. A later attempt that fails before it sends does
+        // not mean the server never saw the request, so the earlier
+        // uncertainty must survive to the failure the caller sees.
+        var anyUnknown = false
         while true {
             let marker = SendMarker()
             do {
@@ -172,6 +177,8 @@ public struct Transport: Sendable {
                     requestID: http.value(forHTTPHeaderField: "X-Request-ID")
                 )
             } catch let error as URLError {
+                let outcome = Transport.outcome(of: error, observation: marker.observation)
+                if outcome == .unknown { anyUnknown = true }
                 if attempt < configuration.maxRetries {
                     attempt += 1
                     let delay = backoffNanoseconds(attempt: attempt, retryAfter: nil)
@@ -179,9 +186,7 @@ public struct Transport: Sendable {
                     continue
                 }
                 throw WorkOSError.network(
-                    NetworkFailure(
-                        outcome: Transport.outcome(of: error, observation: marker.observation),
-                        error: error))
+                    NetworkFailure(outcome: anyUnknown ? .unknown : outcome, error: error))
             }
         }
     }
