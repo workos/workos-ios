@@ -234,6 +234,23 @@ import Testing
         #expect(try await store.load() == second)
     }
 
+    @Test func aFailedSessionSaveClearsThePendingSignIn() async throws {
+        let (client, _) = makePublicClient(stubs: [successStub()])
+        let sessions = SessionManager(client: client, store: FailingSessionStore())
+        let store = InMemoryPKCEStateStore()
+        let signIn = AuthKitSignIn(
+            client: client, redirectUri: Self.redirectUri, sessions: sessions, stateStore: store)
+        _ = try await signIn.start()
+        let pending = try #require(try await store.load())
+
+        await #expect(throws: SessionStoreFailure()) {
+            _ = try await signIn.complete(callbackURL: Self.callback(state: pending.state))
+        }
+        #expect(await signIn.isPending == false)
+        #expect(try await store.load() == nil)
+        #expect(await sessions.state == .unknown)
+    }
+
     @Test func cancelClearsThePendingSignIn() async throws {
         let (signIn, _, store) = Self.makeSignIn()
         _ = try await signIn.start()

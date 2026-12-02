@@ -51,6 +51,15 @@ func queryDictionary(of url: URL) -> [String: String] {
 }
 
 /// An in-memory Keychain, so the stores are tested without the real one.
+struct SessionStoreFailure: Error, Equatable {}
+
+/// A session store whose `save` always fails.
+actor FailingSessionStore: SessionStore {
+    func load() async throws -> Data? { nil }
+    func save(_ data: Data) async throws { throw SessionStoreFailure() }
+    func clear() async throws {}
+}
+
 final class FakeKeychainBackend: KeychainBackend, @unchecked Sendable {
     private let lock = NSLock()
     private var items: [String: Data] = [:]

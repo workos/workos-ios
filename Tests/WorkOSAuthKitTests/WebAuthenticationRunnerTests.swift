@@ -10,7 +10,7 @@ import Testing
 
     /// A session the test completes or cancels by hand.
     @MainActor
-    private final class FakeSession: WebAuthenticationSessionHandle {
+    final class FakeSession: WebAuthenticationSessionHandle {
         let completion: WebAuthenticationRunner.Completion
         var startResult = true
         private(set) var cancelCount = 0
@@ -38,7 +38,7 @@ import Testing
 
     /// Hands out fake sessions and keeps them for the test.
     @MainActor
-    private final class FakeSessions {
+    final class FakeSessions {
         private(set) var made: [FakeSession] = []
         var startResult = true
         var completesOnCancel = true

@@ -79,6 +79,12 @@ public actor AuthKitSignIn {
     /// Build the authorization URL and persist the pending sign-in. For an app
     /// that presents the URL itself and later calls `complete(callbackURL:)`.
     public func start(options: AuthorizationOptions = .init()) async throws -> URL {
+        try await begin(options: options).url
+    }
+
+    /// `start`, returning the record it saved, so a caller can tell its own
+    /// attempt from a later one.
+    func begin(options: AuthorizationOptions) async throws -> (url: URL, pending: PendingSignIn) {
         let result = try client.getAuthorizationUrlWithPKCE(
             redirectUri: redirectUri,
             provider: options.provider,
@@ -88,11 +94,11 @@ public actor AuthKitSignIn {
             loginHint: options.loginHint,
             screenHint: options.screenHint
         )
-        try await stateStore.save(
-            PendingSignIn(
-                codeVerifier: result.codeVerifier, state: result.state, redirectUri: redirectUri,
-                startedAt: now()))
-        return result.url
+        let pending = PendingSignIn(
+            codeVerifier: result.codeVerifier, state: result.state, redirectUri: redirectUri,
+            startedAt: now())
+        try await stateStore.save(pending)
+        return (result.url, pending)
     }
 
     /// Finish a sign-in from the redirect URL: check the state, exchange the
@@ -139,8 +145,14 @@ public actor AuthKitSignIn {
             guard try await owns(pending) else {
                 throw AuthKitSignInError.superseded
             }
-            if let sessions {
-                try await sessions.signIn(response)
+            do {
+                if let sessions {
+                    try await sessions.signIn(response)
+                }
+            } catch {
+                // The code is spent, so the attempt cannot finish later.
+                try await clearIfOwned(by: pending)
+                throw error
             }
             try await clearIfOwned(by: pending)
             return response
@@ -154,7 +166,7 @@ public actor AuthKitSignIn {
 
     /// Clear the store only while it still holds this attempt's record, so a
     /// stale attempt never removes a newer one.
-    private func clearIfOwned(by pending: PendingSignIn) async throws {
+    func clearIfOwned(by pending: PendingSignIn) async throws {
         if try await owns(pending) {
             try await stateStore.clear()
         }

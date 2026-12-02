@@ -41,20 +41,37 @@ import WorkOS
             prefersEphemeralSession: Bool = false,
             presentationContext: (any ASWebAuthenticationPresentationContextProviding)? = nil
         ) async throws -> AuthenticateResponse {
-            let url = try await start(options: options)
+            try await signIn(
+                options: options, prefersEphemeralSession: prefersEphemeralSession,
+                presentationContext: presentationContext, runner: WebAuthenticationRunner.shared)
+        }
+
+        /// `signIn` on a given runner, for tests.
+        ///
+        /// The attempt holds the record `begin` saved and clears it only while
+        /// the store still holds that record. A `.canceled` thrown because a
+        /// newer `signIn` closed this browser therefore leaves the newer
+        /// attempt's record in place.
+        func signIn(
+            options: AuthorizationOptions = .init(),
+            prefersEphemeralSession: Bool = false,
+            presentationContext: (any ASWebAuthenticationPresentationContextProviding)? = nil,
+            runner: WebAuthenticationRunner
+        ) async throws -> AuthenticateResponse {
+            let (url, pending) = try await begin(options: options)
             guard let scheme = URL(string: redirectUriForSession)?.scheme, !scheme.isEmpty,
                 scheme.lowercased() != "https", scheme.lowercased() != "http"
             else {
-                try await cancel()
+                try await clearIfOwned(by: pending)
                 throw AuthKitSignInError.unavailable
             }
             let callbackURL: URL
             do {
-                callbackURL = try await WebAuthenticationRunner.shared.run(
+                callbackURL = try await runner.run(
                     url: url, callbackScheme: scheme, ephemeral: prefersEphemeralSession,
                     presentationContext: presentationContext)
             } catch {
-                try await cancel()
+                try await clearIfOwned(by: pending)
                 throw error
             }
             return try await complete(callbackURL: callbackURL)
