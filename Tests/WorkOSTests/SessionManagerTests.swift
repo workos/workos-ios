@@ -50,6 +50,15 @@ import Testing
     private static let okResponse = MockURLProtocol.Stub(
         statusCode: 200, data: Data(authenticateResponseJSON.utf8), headers: [:])
 
+    /// A 200 refresh response whose access token is a valid JWT, for a test
+    /// where a caller checks the token again after the refresh completed.
+    /// The canned fixture's token does not parse, so it would read as expired.
+    private static func freshResponse(accessToken: String) -> MockURLProtocol.Stub {
+        let json = authenticateResponseJSON.replacingOccurrences(
+            of: "eyJhb.nNzb19vaWRjX2tleV9.lc5Uk4yWVk5In0", with: accessToken)
+        return MockURLProtocol.Stub(statusCode: 200, data: Data(json.utf8), headers: [:])
+    }
+
     private static let invalidGrant = MockURLProtocol.Stub(
         statusCode: 400,
         data: Data(
@@ -190,18 +199,16 @@ import Testing
     @Test func concurrentCallersShareOneRefresh() async throws {
         let store = InMemorySessionStore(
             data: Self.encoded(Self.stored(accessToken: Self.jwt(expiresIn: -10))))
-        let (manager, recorder) = Self.makeManager(stubs: [Self.okResponse], store: store)
+        let fresh = Self.jwt(expiresIn: 3600)
+        let (manager, recorder) = Self.makeManager(
+            stubs: [Self.freshResponse(accessToken: fresh)], store: store)
         try await manager.restore()
 
         async let first = manager.accessToken()
         async let second = manager.accessToken()
         let tokens = try await [first, second]
 
-        #expect(
-            tokens == [
-                "eyJhb.nNzb19vaWRjX2tleV9.lc5Uk4yWVk5In0",
-                "eyJhb.nNzb19vaWRjX2tleV9.lc5Uk4yWVk5In0",
-            ])
+        #expect(tokens == [fresh, fresh])
         #expect(recorder.allRequests.count == 1)
     }
 
@@ -456,7 +463,71 @@ extension SessionManagerTests {
     }
 }
 
+extension SessionManagerTests {
+    // MARK: - A restore that overlaps a sign-in or a refresh
+
+    @Test func twoFirstUseCallersShareOneRestoreAndOneRefresh() async throws {
+        let store = SlowLoadStore(
+            data: Self.encoded(Self.stored(accessToken: Self.jwt(expiresIn: -10))))
+        let fresh = Self.jwt(expiresIn: 3600)
+        let (manager, recorder) = Self.makeManager(
+            stubs: [Self.freshResponse(accessToken: fresh)], store: store)
+
+        async let first = manager.accessToken()
+        async let second = manager.accessToken()
+        let tokens = try await [first, second]
+
+        #expect(tokens == [fresh, fresh])
+        #expect(recorder.allRequests.count == 1)
+        let saved = try #require(await store.load())
+        let persisted = try Coding.makeDecoder().decode(SessionData.self, from: saved)
+        #expect(persisted.accessToken == fresh)
+        #expect(await manager.state == .signedIn(persisted))
+    }
+
+    @Test func aRestoreThatCompletesAfterASignInDoesNotOverwriteIt() async throws {
+        let store = SlowLoadStore(
+            data: Self.encoded(Self.stored(accessToken: Self.jwt(expiresIn: 3600))))
+        let (manager, recorder) = Self.makeManager(store: store)
+        let second = try Self.secondAccount()
+
+        let restore = Task { try await manager.restore() }
+        for _ in 0..<200 where await store.loads == 0 {
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        #expect(await store.loads == 1, "the restore did not start its load")
+        let signedIn = try await manager.signIn(second)
+        let restored = try await restore.value
+
+        #expect(restored == .signedIn(signedIn))
+        #expect(await manager.state == .signedIn(signedIn))
+        let saved = try #require(await store.load())
+        #expect(try Coding.makeDecoder().decode(SessionData.self, from: saved) == signedIn)
+        #expect(recorder.allRequests.isEmpty)
+    }
+}
+
 private struct StoreFailure: Error {}
+
+/// A store whose `load` takes 100 ms, so a test can act while a restore is
+/// waiting on it. `loads` counts the loads that started.
+private actor SlowLoadStore: SessionStore {
+    private var data: Data?
+    private(set) var loads = 0
+
+    init(data: Data?) {
+        self.data = data
+    }
+
+    func load() async throws -> Data? {
+        loads += 1
+        try await Task.sleep(nanoseconds: 100_000_000)
+        return data
+    }
+
+    func save(_ data: Data) async throws { self.data = data }
+    func clear() async throws { data = nil }
+}
 
 /// A store whose `load` fails until `recover()` is called.
 private actor FlakyLoadStore: SessionStore {

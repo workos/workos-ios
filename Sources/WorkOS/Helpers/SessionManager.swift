@@ -150,14 +150,26 @@ public actor SessionManager {
     /// Throws when the store fails to load, or fails to clear a value that
     /// does not decode. The state is then unchanged: still `.unknown`, so the
     /// next `accessToken()` tries again. A storage failure is not a sign-out.
+    ///
+    /// A sign-in or sign-out that lands while the load runs wins: the loaded
+    /// value is then stale, so it is neither published nor cleared, and the
+    /// current state is returned.
     @discardableResult
     public func restore() async throws -> SessionState {
-        guard let data = try await store.load() else {
+        let startedAt = generation
+        let loaded = try await store.load()
+        guard generation == startedAt else {
+            return state
+        }
+        guard let data = loaded else {
             publish(.signedOut)
             return state
         }
         guard let session = try? Coding.makeDecoder().decode(SessionData.self, from: data) else {
             try await store.clear()
+            guard generation == startedAt else {
+                return state
+            }
             publish(.signedOut)
             return state
         }
@@ -186,29 +198,38 @@ public actor SessionManager {
     /// one keeps the session and throws its `WorkOSError`. Runs `restore()`
     /// first when the state is still `.unknown`, and rethrows its storage
     /// failure.
+    ///
+    /// Never returns a token it has not checked. When the session changes
+    /// while a refresh runs (`.superseded`), it starts over once: signed out
+    /// gives `nil`, a valid token is returned, an expired one is refreshed
+    /// again. After two superseded attempts it returns the current token as a
+    /// last resort rather than loop.
     public func accessToken() async throws -> String? {
-        if case .unknown = state {
-            try await restore()
-        }
-        guard case .signedIn(let session) = state else {
-            return nil
-        }
-        if !isExpired(session.accessToken) {
-            return session.accessToken
-        }
-        switch try await refreshSharingInFlight() {
-        case .refreshed(let refreshed):
-            return refreshed.accessToken
-        case .kept(_, let cause):
-            throw cause
-        case .signedOut:
-            return nil
-        case .superseded:
-            if case .signedIn(let current) = state {
-                return current.accessToken
+        for _ in 0..<2 {
+            if case .unknown = state {
+                try await restore()
             }
-            return nil
+            guard case .signedIn(let session) = state else {
+                return nil
+            }
+            if !isExpired(session.accessToken) {
+                return session.accessToken
+            }
+            switch try await refreshSharingInFlight() {
+            case .refreshed(let refreshed):
+                return refreshed.accessToken
+            case .kept(_, let cause):
+                throw cause
+            case .signedOut:
+                return nil
+            case .superseded:
+                continue
+            }
         }
+        if case .signedIn(let current) = state {
+            return current.accessToken
+        }
+        return nil
     }
 
     /// Exchange the stored refresh token for a new token pair now, whether or
