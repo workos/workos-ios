@@ -60,6 +60,51 @@ actor FailingSessionStore: SessionStore {
     func clear() async throws {}
 }
 
+/// A session store whose `save` takes a while, so a test can land a call
+/// inside it. `saveCount` rises when a save begins.
+actor SlowSessionStore: SessionStore {
+    private var data: Data?
+    private let delayNanoseconds: UInt64
+    private(set) var saveCount = 0
+
+    init(delay: TimeInterval) {
+        delayNanoseconds = UInt64(delay * 1_000_000_000)
+    }
+
+    func load() async throws -> Data? { data }
+
+    func save(_ data: Data) async throws {
+        saveCount += 1
+        try await Task.sleep(nanoseconds: delayNanoseconds)
+        self.data = data
+    }
+
+    func clear() async throws { data = nil }
+}
+
+/// A PKCE store whose `load` takes a while, so a test can land a call inside
+/// it. `loadCount` rises when a load begins. Writes go straight to `inner`.
+actor SlowLoadPKCEStateStore: PKCEStateStore {
+    private let inner: InMemoryPKCEStateStore
+    private let delayNanoseconds: UInt64
+    private(set) var loadCount = 0
+
+    init(inner: InMemoryPKCEStateStore, delay: TimeInterval) {
+        self.inner = inner
+        delayNanoseconds = UInt64(delay * 1_000_000_000)
+    }
+
+    func load() async throws -> PendingSignIn? {
+        loadCount += 1
+        try await Task.sleep(nanoseconds: delayNanoseconds)
+        return try await inner.load()
+    }
+
+    func save(_ pending: PendingSignIn) async throws { try await inner.save(pending) }
+
+    func clear() async throws { try await inner.clear() }
+}
+
 final class FakeKeychainBackend: KeychainBackend, @unchecked Sendable {
     private let lock = NSLock()
     private var items: [String: Data] = [:]

@@ -273,6 +273,70 @@ import Testing
         #expect(try await store.load() == second)
     }
 
+    @Test func aStartDuringAStaleClearWaitsForIt() async throws {
+        let inner = InMemoryPKCEStateStore()
+        let store = SlowLoadPKCEStateStore(inner: inner, delay: 0.3)
+        let (client, _) = makePublicClient(stubs: [
+            MockURLProtocol.Stub(
+                statusCode: 400, data: Data(#"{"error":"invalid_grant"}"#.utf8), headers: [:])
+        ])
+        let signIn = AuthKitSignIn(
+            client: client, redirectUri: Self.redirectUri, sessions: nil, stateStore: store)
+        _ = try await signIn.start()
+        let first = try #require(try await inner.load())
+
+        let outcome = Task {
+            try await signIn.complete(callbackURL: Self.callback(state: first.state))
+        }
+        // `complete` loads once to find the attempt and, after the failed
+        // exchange, once more under the lock to check ownership before the
+        // clear. Land `start` inside that second load.
+        while await store.loadCount < 2 {
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        _ = try await signIn.start()
+        let second = try #require(try await inner.load())
+        #expect(second.state != first.state)
+
+        // The stale clear ran first and did not touch the newer record.
+        await #expect(throws: WorkOSError.self) {
+            _ = try await outcome.value
+        }
+        #expect(try await inner.load() == second)
+    }
+
+    @Test func aCancelDuringTheSessionWriteWaitsForIt() async throws {
+        let sessionStore = SlowSessionStore(delay: 0.3)
+        let (client, _) = makePublicClient(stubs: [successStub()])
+        let sessions = SessionManager(client: client, store: sessionStore)
+        let store = InMemoryPKCEStateStore()
+        let signIn = AuthKitSignIn(
+            client: client, redirectUri: Self.redirectUri, sessions: sessions, stateStore: store)
+        _ = try await signIn.start()
+        let pending = try #require(try await store.load())
+
+        let outcome = Task {
+            try await signIn.complete(callbackURL: Self.callback(state: pending.state))
+        }
+        while await sessionStore.saveCount < 1 {
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        try await signIn.cancel()
+        // Read the state before the outcome is awaited: `cancel` must have
+        // returned only after the sign-in landed.
+        let stateAfterCancel = await sessions.state
+
+        let response = try await outcome.value
+        #expect(
+            stateAfterCancel
+                == .signedIn(
+                    SessionData(
+                        accessToken: response.accessToken, refreshToken: response.refreshToken,
+                        user: response.user, impersonator: response.impersonator)))
+        #expect(try await sessionStore.load() != nil)
+        #expect(try await store.load() == nil)
+    }
+
     @Test func aFailedSessionSaveClearsThePendingSignIn() async throws {
         let (client, _) = makePublicClient(stubs: [successStub()])
         let sessions = SessionManager(client: client, store: FailingSessionStore())

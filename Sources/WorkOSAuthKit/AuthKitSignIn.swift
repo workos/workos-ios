@@ -25,6 +25,12 @@ import WorkOS
 /// does not carry the pending `state` is rejected and the sign-in stays
 /// pending, so a stray URL cannot cancel a sign-in that is in progress.
 ///
+/// `start`, `cancel`, and the last step of `complete` (the ownership check,
+/// the session write, and the clear) run one at a time. A stale attempt
+/// therefore never removes a newer record, and no session is written after a
+/// `cancel` that already returned. The code exchange runs outside that
+/// serialization, so a `start` or a `cancel` during it is not delayed.
+///
 /// The actor itself is not tied to the main thread. The web authentication
 /// session is created and started on the main actor, as the system requires.
 /// `signIn` exists on iOS, macOS, and visionOS. On watchOS, tvOS, and Mac
@@ -38,6 +44,12 @@ public actor AuthKitSignIn {
     private let sessions: SessionManager?
     private let stateStore: any PKCEStateStore
     private let now: @Sendable () -> Date
+    /// The actor is reentrant at every `await`. This lock serializes the save
+    /// in `begin`, the clear in `cancel`, and the last step of `complete`, so
+    /// a load and the write that depends on it are never split by another
+    /// call.
+    private var stateLocked = false
+    private var stateWaiters: [CheckedContinuation<Void, Never>] = []
 
     /// - Parameters:
     ///   - client: The public client that builds the URL and exchanges the code.
@@ -99,6 +111,8 @@ public actor AuthKitSignIn {
         let pending = PendingSignIn(
             codeVerifier: result.codeVerifier, state: result.state, redirectUri: redirectUri,
             startedAt: now())
+        await lockState()
+        defer { unlockState() }
         try await stateStore.save(pending)
         return (result.url, pending)
     }
@@ -119,7 +133,9 @@ public actor AuthKitSignIn {
     /// The attempt owns the pending sign-in it loaded. If another `start` or a
     /// `cancel` replaced or removed that record while the exchange ran, the
     /// result is discarded, nothing is signed in, the newer record stays, and
-    /// the call throws `.superseded`.
+    /// the call throws `.superseded`. The ownership check, the session write,
+    /// and the clear run under the state lock, so a `start` or a `cancel`
+    /// that arrives during them waits and is ordered after them.
     public func complete(callbackURL: URL) async throws -> AuthenticateResponse {
         guard let pending = try await stateStore.load() else {
             throw AuthKitSignInError.noPendingSignIn
@@ -145,6 +161,11 @@ public actor AuthKitSignIn {
                 try await clearIfOwned(by: pending)
                 throw error
             }
+            // From here to the clear, no `start` or `cancel` interleaves: the
+            // record that passes the check is the record that is cleared, and
+            // nothing is signed in after a `cancel` that already returned.
+            await lockState()
+            defer { unlockState() }
             guard try await owns(pending) else {
                 throw AuthKitSignInError.superseded
             }
@@ -154,10 +175,10 @@ public actor AuthKitSignIn {
                 }
             } catch {
                 // The code is spent, so the attempt cannot finish later.
-                try await clearIfOwned(by: pending)
+                try await clearIfOwnedLocked(by: pending)
                 throw error
             }
-            try await clearIfOwned(by: pending)
+            try await clearIfOwnedLocked(by: pending)
             return response
         }
     }
@@ -168,16 +189,48 @@ public actor AuthKitSignIn {
     }
 
     /// Clear the store only while it still holds this attempt's record, so a
-    /// stale attempt never removes a newer one.
+    /// stale attempt never removes a newer one. The load and the clear run
+    /// under the state lock, so no `start` saves a newer record between them.
     func clearIfOwned(by pending: PendingSignIn) async throws {
+        await lockState()
+        defer { unlockState() }
+        try await clearIfOwnedLocked(by: pending)
+    }
+
+    /// `clearIfOwned(by:)` for a caller that already holds the state lock.
+    private func clearIfOwnedLocked(by pending: PendingSignIn) async throws {
         if try await owns(pending) {
             try await stateStore.clear()
         }
     }
 
     /// Drop the pending sign-in, for example when the app returns to the
-    /// foreground without a redirect.
+    /// foreground without a redirect. Waits for a `complete` that is in its
+    /// last step, so the sign-in it writes is never undone by this call.
     public func cancel() async throws {
+        await lockState()
+        defer { unlockState() }
         try await stateStore.clear()
+    }
+
+    /// Take the state lock. Returns at once when it is free; otherwise waits
+    /// until the holder hands it over.
+    private func lockState() async {
+        if !stateLocked {
+            stateLocked = true
+            return
+        }
+        await withCheckedContinuation { continuation in
+            stateWaiters.append(continuation)
+        }
+    }
+
+    /// Release the state lock: hand it to the first waiter, or free it.
+    private func unlockState() {
+        if stateWaiters.isEmpty {
+            stateLocked = false
+        } else {
+            stateWaiters.removeFirst().resume()
+        }
     }
 }
