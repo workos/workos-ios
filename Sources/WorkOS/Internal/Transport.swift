@@ -6,6 +6,60 @@ import Foundation
     import FoundationNetworking
 #endif
 
+/// Records whether an attempt's request bytes reached the wire.
+///
+/// URLSession delivers task metrics before it completes the task, so the
+/// observation is in place by the time `data(for:delegate:)` throws.
+/// `requestStartDate` is set once the request started to go out. A failure
+/// before it (DNS, connect, TLS) means the server never saw the request, and a
+/// failure after it means the server may have processed it. `URLError` alone
+/// cannot answer that: a timeout carries the same code before and after the
+/// request went out.
+final class SendMarker: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+    /// What the task metrics showed, if URLSession delivered any.
+    enum Observation: Sendable {
+        /// The request started to go out.
+        case sent
+        /// A network phase was recorded (DNS, connect, or a reused connection)
+        /// but the request never went out. A refused connect records no
+        /// phase, so it lands in `unobserved` and the error code decides.
+        case notSent
+        /// No network phase was recorded, for example under a custom
+        /// `URLProtocol`. The error code decides.
+        case unobserved
+    }
+
+    private let lock = NSLock()
+    private var current: Observation = .unobserved
+
+    var observation: Observation {
+        lock.lock()
+        defer { lock.unlock() }
+        return current
+    }
+
+    func urlSession(
+        _ session: URLSession, task: URLSessionTask,
+        didFinishCollecting metrics: URLSessionTaskMetrics
+    ) {
+        let transactions = metrics.transactionMetrics
+        let observed: Observation
+        if transactions.contains(where: { $0.requestStartDate != nil }) {
+            observed = .sent
+        } else if transactions.contains(where: {
+            $0.isReusedConnection || $0.domainLookupStartDate != nil
+                || $0.connectStartDate != nil
+        }) {
+            observed = .notSent
+        } else {
+            observed = .unobserved
+        }
+        lock.lock()
+        current = observed
+        lock.unlock()
+    }
+}
+
 /// The HTTP transport: request assembly, retries with backoff, and error mapping.
 public struct Transport: Sendable {
     public let configuration: Configuration
@@ -93,9 +147,15 @@ public struct Transport: Sendable {
         }
 
         var attempt = 0
+        // Once any attempt may have reached the server, the whole call's
+        // outcome is unknown. A later attempt that fails before it sends does
+        // not mean the server never saw the request, so the earlier
+        // uncertainty must survive to the failure the caller sees.
+        var anyUnknown = false
         while true {
+            let marker = SendMarker()
             do {
-                let (data, response) = try await session.data(for: request)
+                let (data, response) = try await session.data(for: request, delegate: marker)
                 guard let http = response as? HTTPURLResponse else {
                     throw WorkOSError.invalidResponse
                 }
@@ -117,16 +177,43 @@ public struct Transport: Sendable {
                     requestID: http.value(forHTTPHeaderField: "X-Request-ID")
                 )
             } catch let error as URLError {
+                let outcome = Transport.outcome(of: error, observation: marker.observation)
+                if outcome == .unknown { anyUnknown = true }
                 if attempt < configuration.maxRetries {
                     attempt += 1
                     let delay = backoffNanoseconds(attempt: attempt, retryAfter: nil)
                     try await Task.sleep(nanoseconds: delay)
                     continue
                 }
-                throw WorkOSError.network(error)
+                throw WorkOSError.network(
+                    NetworkFailure(outcome: anyUnknown ? .unknown : outcome, error: error))
             }
         }
     }
+
+    /// Whether the server could have processed a failed attempt.
+    ///
+    /// The task metrics decide when URLSession recorded a network phase. With
+    /// no metrics (a custom `URLProtocol`, for example) the error code decides:
+    /// a code that can only happen before the request goes out means not sent,
+    /// and every other code means unknown.
+    static func outcome(
+        of error: URLError, observation: SendMarker.Observation
+    ) -> NetworkFailure.Outcome {
+        switch observation {
+        case .sent: return .unknown
+        case .notSent: return .notSent
+        case .unobserved: return notSentCodes.contains(error.code) ? .notSent : .unknown
+        }
+    }
+
+    /// `URLError` codes that can only happen before any request byte goes out.
+    private static let notSentCodes: [URLError.Code] = [
+        .badURL, .unsupportedURL, .cannotFindHost, .dnsLookupFailed, .cannotConnectToHost,
+        .notConnectedToInternet, .secureConnectionFailed, .serverCertificateHasBadDate,
+        .serverCertificateUntrusted, .serverCertificateHasUnknownRoot,
+        .serverCertificateNotYetValid, .clientCertificateRejected, .clientCertificateRequired,
+    ]
 
     private func backoffNanoseconds(attempt: Int, retryAfter: String?) -> UInt64 {
         if let retryAfter, let seconds = Double(retryAfter) {
@@ -147,7 +234,9 @@ public struct Transport: Sendable {
         let apiError = APIError(
             statusCode: statusCode,
             message: message,
-            code: body?.code,
+            // OAuth-style bodies carry the code under `error`, for example
+            // `invalid_grant` from the token endpoint.
+            code: body?.code ?? body?.error,
             requestID: requestID ?? body?.requestID,
             raw: raw
         )

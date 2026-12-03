@@ -27,6 +27,33 @@ public struct APIError: Error, Sendable, Equatable {
     }
 }
 
+/// A transport-level failure, with whether the request reached the wire.
+public struct NetworkFailure: Error, Sendable {
+    /// Whether the server could have processed the request.
+    public enum Outcome: Sendable, Equatable {
+        /// The failure happened before the client wrote any request bytes:
+        /// DNS lookup, TCP connect refused or timed out, TLS handshake. The
+        /// server did not see the request. A retry is safe for every
+        /// operation.
+        case notSent
+        /// The request reached the network layer, but the response never
+        /// arrived or was cut: read timeout, connection reset, truncated
+        /// body. The server may have processed the request. A retry of a
+        /// non-idempotent call can run it twice.
+        case unknown
+    }
+
+    /// Whether the server could have processed the request.
+    public let outcome: Outcome
+    /// The failure URLSession reported.
+    public let error: URLError
+
+    public init(outcome: Outcome, error: URLError) {
+        self.outcome = outcome
+        self.error = error
+    }
+}
+
 /// The error type thrown by WorkOS SDK operations.
 public enum WorkOSError: Error, Sendable {
     /// 400 — BadRequest error.
@@ -47,8 +74,9 @@ public enum WorkOSError: Error, Sendable {
     case server(APIError)
     /// A non-2xx response that did not match a known status.
     case api(APIError)
-    /// A transport-level networking failure.
-    case network(URLError)
+    /// A transport-level networking failure. `NetworkFailure.outcome` tells a
+    /// request the server never saw from a request with an unknown outcome.
+    case network(NetworkFailure)
     /// The response body could not be decoded into the expected type.
     case decoding(any Error)
     /// The response was not a valid HTTP response.
