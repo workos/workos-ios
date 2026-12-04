@@ -168,8 +168,19 @@ public struct Session: Sendable {
         self.init(client: client, sessionData: sessionData, uncheckedCookiePassword: cookiePassword)
     }
 
-    /// Authenticate against the configured client's JWKS. Requires a signed
-    /// RS256 token with `sub` and `exp`. A cookie user must match the signed sub;
+    /// Authenticate against the configured client's JWKS. Requires a token
+    /// that has `sub` and `exp`. The SDK has no list of permitted signature
+    /// algorithms. The JWKS key that has the `kid` of the token decides the
+    /// algorithm. The token verifies only if the JWT library of the SDK
+    /// (JWTKit) accepts its algorithm for the type of that key. A token with
+    /// no signature or with a MAC always fails. The JWT library has these
+    /// rules for a JWKS key. An RSA key must have 2048 bits or more, and a
+    /// public exponent of 33 bits or fewer. The key data (`n`, `e`, `x` and
+    /// `y`) must use the base64url alphabet: `+` and `/` are not permitted.
+    /// The key data must not end with more `=` characters than base64 needs.
+    /// If a key has a `crv` name, the library must know that name. This rule
+    /// also applies to an RSA key. The SDK ignores JWKS keys that it cannot
+    /// use. A cookie user must match the signed sub;
     /// its other profile fields remain cookie data, not verified JWT claims.
     /// Tokens that are not user access tokens (agent and widget tokens) fail
     /// with `invalid_jwt`.
