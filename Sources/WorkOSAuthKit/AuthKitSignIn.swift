@@ -50,6 +50,11 @@ public actor AuthKitSignIn {
     /// call.
     private var stateLocked = false
     private var stateWaiters: [CheckedContinuation<Void, Never>] = []
+    /// The exchange that runs for each pending state. A duplicate `complete`
+    /// for the same callback awaits it instead of spending the code again.
+    /// The exchange clears its slot before its result is released, so no
+    /// caller finds a finished exchange here.
+    private var inFlight: [String: Task<AuthenticateResponse, Error>] = [:]
 
     /// - Parameters:
     ///   - client: The public client that builds the URL and exchanges the code.
@@ -136,6 +141,11 @@ public actor AuthKitSignIn {
     /// the call throws `.superseded`. The ownership check, the session write,
     /// and the clear run under the state lock, so a `start` or a `cancel`
     /// that arrives during them waits and is ordered after them.
+    ///
+    /// Two `complete` calls for the same callback share one exchange: the
+    /// second awaits the first and returns its response, so the single-use
+    /// code is sent once. The exchange runs to its end when the caller's task
+    /// is cancelled, so the sign-in is not lost.
     public func complete(callbackURL: URL) async throws -> AuthenticateResponse {
         guard let pending = try await stateStore.load() else {
             throw AuthKitSignInError.noPendingSignIn
@@ -153,34 +163,52 @@ public actor AuthKitSignIn {
             guard state == pending.state else {
                 throw AuthKitSignInError.stateMismatch
             }
-            let response: AuthenticateResponse
-            do {
-                response = try await client.authenticateWithCode(
-                    code: code, codeVerifier: pending.codeVerifier)
-            } catch {
-                try await clearIfOwned(by: pending)
-                throw error
+            if let running = inFlight[pending.state] {
+                return try await running.value
             }
-            // From here to the clear, no `start` or `cancel` interleaves: the
-            // record that passes the check is the record that is cleared, and
-            // nothing is signed in after a `cancel` that already returned.
-            await lockState()
-            defer { unlockState() }
-            guard try await owns(pending) else {
-                throw AuthKitSignInError.superseded
-            }
-            do {
-                if let sessions {
-                    try await sessions.signIn(response)
-                }
-            } catch {
-                // The code is spent, so the attempt cannot finish later.
-                try await clearIfOwnedLocked(by: pending)
-                throw error
-            }
-            try await clearIfOwnedLocked(by: pending)
-            return response
+            // An unstructured task: a cancelled caller does not abandon a
+            // request that spends the code, and a duplicate caller shares it.
+            let task = Task { try await self.exchange(code: code, pending: pending) }
+            inFlight[pending.state] = task
+            return try await task.value
         }
+    }
+
+    /// Exchange the code, then sign in and clear, while `pending` is still
+    /// the pending sign-in.
+    private func exchange(code: String, pending: PendingSignIn) async throws
+        -> AuthenticateResponse
+    {
+        // Runs on the actor as the last step, before the task's result is
+        // released to the callers that await it.
+        defer { inFlight[pending.state] = nil }
+        let response: AuthenticateResponse
+        do {
+            response = try await client.authenticateWithCode(
+                code: code, codeVerifier: pending.codeVerifier)
+        } catch {
+            try await clearIfOwned(by: pending)
+            throw error
+        }
+        // From here to the clear, no `start` or `cancel` interleaves: the
+        // record that passes the check is the record that is cleared, and
+        // nothing is signed in after a `cancel` that already returned.
+        await lockState()
+        defer { unlockState() }
+        guard try await owns(pending) else {
+            throw AuthKitSignInError.superseded
+        }
+        do {
+            if let sessions {
+                try await sessions.signIn(response)
+            }
+        } catch {
+            // The code is spent, so the attempt cannot finish later.
+            try await clearIfOwnedLocked(by: pending)
+            throw error
+        }
+        try await clearIfOwnedLocked(by: pending)
+        return response
     }
 
     /// Whether the store still holds this attempt's record.

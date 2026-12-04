@@ -250,6 +250,71 @@ import Testing
         #expect(try await sessionStore.load() == nil)
     }
 
+    @Test func aDuplicateCallbackSharesTheExchange() async throws {
+        let sessionStore = InMemorySessionStore()
+        let (client, recorder) = makePublicClient(stubs: [
+            MockURLProtocol.Stub(
+                statusCode: 200, data: Data(authenticateResponseJSON.utf8), headers: [:],
+                delay: 0.3)
+        ])
+        let sessions = SessionManager(client: client, store: sessionStore)
+        let store = InMemoryPKCEStateStore()
+        let signIn = AuthKitSignIn(
+            client: client, redirectUri: Self.redirectUri, sessions: sessions, stateStore: store)
+        _ = try await signIn.start()
+        let pending = try #require(try await store.load())
+        let callback = Self.callback(state: pending.state)
+
+        let leader = Task { try await signIn.complete(callbackURL: callback) }
+        while recorder.allRequests.isEmpty {
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        let duplicate = Task { try await signIn.complete(callbackURL: callback) }
+
+        let first = try await leader.value
+        let second = try await duplicate.value
+        #expect(first.accessToken == second.accessToken)
+        // One stub, one request: a second exchange would have found no stub.
+        #expect(recorder.allRequests.count == 1)
+        guard case .signedIn = await sessions.state else {
+            Issue.record("expected a signed-in session")
+            return
+        }
+        #expect(try await sessionStore.load() != nil)
+        #expect(try await store.load() == nil)
+    }
+
+    @Test func aCancelledCallerDoesNotAbortTheExchange() async throws {
+        let sessionStore = InMemorySessionStore()
+        let (client, recorder) = makePublicClient(stubs: [
+            MockURLProtocol.Stub(
+                statusCode: 200, data: Data(authenticateResponseJSON.utf8), headers: [:],
+                delay: 0.3)
+        ])
+        let sessions = SessionManager(client: client, store: sessionStore)
+        let store = InMemoryPKCEStateStore()
+        let signIn = AuthKitSignIn(
+            client: client, redirectUri: Self.redirectUri, sessions: sessions, stateStore: store)
+        _ = try await signIn.start()
+        let pending = try #require(try await store.load())
+
+        let callback = Self.callback(state: pending.state)
+        let caller = Task { try await signIn.complete(callbackURL: callback) }
+        while recorder.allRequests.isEmpty {
+            try await Task.sleep(nanoseconds: 10_000_000)
+        }
+        caller.cancel()
+
+        // The exchange that is on the wire finishes and signs in.
+        _ = try await caller.value
+        guard case .signedIn = await sessions.state else {
+            Issue.record("expected a signed-in session")
+            return
+        }
+        #expect(try await sessionStore.load() != nil)
+        #expect(try await store.load() == nil)
+    }
+
     @Test func aStaleAttemptNeverClearsANewerRecord() async throws {
         let (signIn, _, store) = Self.makeSignIn(stubs: [
             MockURLProtocol.Stub(
