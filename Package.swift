@@ -15,10 +15,11 @@ let package = Package(
         .library(name: "WorkOS", targets: ["WorkOS"])
     ],
     dependencies: [
-        .package(url: "https://github.com/swiftlang/swift-docc-plugin", from: "1.1.0")
+        .package(url: "https://github.com/swiftlang/swift-docc-plugin", from: "1.1.0"),
+        .package(url: "https://github.com/vapor/jwt-kit.git", from: "5.9.0"),
     ],
     targets: [
-        .target(name: "WorkOS"),
+        .target(name: "WorkOS", dependencies: [.product(name: "JWTKit", package: "jwt-kit")]),
         .testTarget(name: "WorkOSTests", dependencies: ["WorkOS"]),
     ],
     swiftLanguageModes: [.v5]
