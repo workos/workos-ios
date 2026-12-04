@@ -84,6 +84,27 @@ do {
 
 Store the returned access token and refresh token in the Keychain, replacing the previous tokens after each successful refresh. Retry transient network, rate-limit, and server failures without clearing the session; a terminal `invalid_grant` requires signing in again.
 
+### Keep the session
+
+`SessionManager` keeps the tokens between launches and refreshes the access token before it expires. You supply the storage through `SessionStore`, for example a Keychain item. `InMemorySessionStore` ships for tests.
+
+```swift
+let sessions = SessionManager(client: workos, store: KeychainSessionStore())
+
+// At launch.
+let state = try await sessions.restore()
+
+// After the code exchange.
+try await sessions.signIn(authentication)
+
+// Before each call to your own backend.
+if let accessToken = try await sessions.accessToken() {
+    request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
+}
+```
+
+`accessToken()` returns the stored token while it is valid. It refreshes the token once when the token is about to expire, and concurrent callers share that refresh. A network failure or a server error keeps the session and throws, so try again later. Only `invalid_grant` signs the user out. `state` and `updates` then report `.signedOut`.
+
 > [!IMPORTANT]
 > Never include a WorkOS API key in an iOS, macOS, watchOS, tvOS, or visionOS app. API keys must only be used in trusted server environments.
 

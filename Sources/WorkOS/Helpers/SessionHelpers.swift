@@ -2,8 +2,8 @@
 
 import Foundation
 
-/// The unsealed session cookie payload.
-public struct SessionData: Codable, Sendable {
+/// The unsealed session cookie payload. Also what `SessionManager` stores.
+public struct SessionData: Codable, Sendable, Equatable {
     public let accessToken: String
     public let refreshToken: String
     public let user: User?

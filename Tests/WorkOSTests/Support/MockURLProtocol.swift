@@ -16,6 +16,9 @@ final class MockURLProtocol: URLProtocol {
         let headers: [String: String]
         /// When set, the load fails with this error instead of a response.
         var error: URLError? = nil
+        /// When set, the response (or the error) is delivered after this many
+        /// seconds, so a test can act while the request is in flight.
+        var delay: TimeInterval? = nil
 
         /// A stub that fails the load with the given `URLError` code.
         static func failing(_ code: URLError.Code) -> Stub {
@@ -56,6 +59,16 @@ final class MockURLProtocol: URLProtocol {
     override func startLoading() {
         let host = request.url?.host ?? ""
         let stub = MockURLProtocol.consume(host: host, request: request)
+        if let delay = stub.delay {
+            DispatchQueue.global().asyncAfter(deadline: .now() + delay) { [self] in
+                deliver(stub)
+            }
+        } else {
+            deliver(stub)
+        }
+    }
+
+    private func deliver(_ stub: Stub) {
         if let error = stub.error {
             client?.urlProtocol(self, didFailWithError: error)
             return

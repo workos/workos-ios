@@ -9,7 +9,8 @@ import Foundation
 func makeHelperTestClient(
     clientID: String? = "client_test_123",
     apiKey: String = "sk_test_123",
-    stubs: [MockURLProtocol.Stub]
+    stubs: [MockURLProtocol.Stub],
+    maxRetries: Int = 3
 ) -> (WorkOSClient, RequestRecorder) {
     let host = "mock-\(UUID().uuidString.lowercased()).example.test"
     MockURLProtocol.register(host: host, stubs: stubs)
@@ -17,7 +18,8 @@ func makeHelperTestClient(
     sessionConfig.protocolClasses = [MockURLProtocol.self]
     let session = URLSession(configuration: sessionConfig)
     let configuration = Configuration(
-        apiKey: apiKey, baseURL: URL(string: "https://\(host)")!, clientID: clientID)
+        apiKey: apiKey, baseURL: URL(string: "https://\(host)")!, maxRetries: maxRetries,
+        clientID: clientID)
     let client = WorkOSClient(
         configuration: configuration,
         transport: Transport(configuration: configuration, session: session))
