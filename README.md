@@ -34,7 +34,9 @@ targets: [
     .target(
         name: "YourApp",
         dependencies: [
-            .product(name: "WorkOS", package: "workos-ios")
+            .product(name: "WorkOS", package: "workos-ios"),
+        // Native sign-in: the web authentication session and Keychain stores.
+        .product(name: "WorkOSAuthKit", package: "workos-ios"),
         ]
     )
 ]
@@ -89,7 +91,10 @@ Store the returned access token and refresh token in the Keychain, replacing the
 `SessionManager` keeps the tokens between launches and refreshes the access token before it expires. You supply the storage through `SessionStore`, for example a Keychain item. `InMemorySessionStore` ships for tests.
 
 ```swift
-let sessions = SessionManager(client: workos, store: KeychainSessionStore())
+import WorkOSAuthKit  // KeychainSessionStore
+
+let sessions = SessionManager(
+    client: workos, store: KeychainSessionStore(account: "client_..."))
 
 // At launch.
 let state = try await sessions.restore()
@@ -107,6 +112,36 @@ if let accessToken = try await sessions.accessToken() {
 
 > [!IMPORTANT]
 > Never include a WorkOS API key in an iOS, macOS, watchOS, tvOS, or visionOS app. API keys must only be used in trusted server environments.
+
+### Native sign-in on iOS
+
+The `WorkOSAuthKit` product runs the whole sign-in: it builds the authorization URL with PKCE, opens it in a web authentication session, checks the redirect, and exchanges the code. It keeps the pending sign-in in the Keychain while the browser is open, so a redirect that arrives in a new launch still completes.
+
+```swift
+import WorkOS
+import WorkOSAuthKit
+
+let workos = PublicClient(clientID: "client_...")
+let sessions = SessionManager(
+    client: workos, store: KeychainSessionStore(account: "client_..."))
+let signIn = AuthKitSignIn(
+    client: workos, redirectUri: "myapp://callback", sessions: sessions)
+
+// From a button handler. The session manager is signed in on success.
+let response = try await signIn.signIn()
+```
+
+Register the redirect URI in the WorkOS dashboard and its scheme (`myapp`) in your app's `Info.plist` under `CFBundleURLTypes`. The web authentication session matches the redirect by that scheme.
+
+For an `https` redirect that a universal link delivers to your app, present the URL yourself and finish with the redirect:
+
+```swift
+let url = try await signIn.start()
+// Open url. When your app receives the callback URL:
+let response = try await signIn.complete(callbackURL: callbackURL)
+```
+
+`signIn` throws `AuthKitSignInError.canceled` when the user closes the browser, `.denied` for an OAuth error that carries the pending `state`, `.stateMismatch` for a code without it, and `.invalidCallback` for a redirect with neither code nor error, or with an error without the pending `state`. A mismatched or invalid redirect leaves the sign-in pending, so the real redirect can still complete it. A failed code exchange throws its `WorkOSError`. When a newer `start` or a `cancel` replaces the pending sign-in while the code exchange runs, that exchange throws `.superseded`: its result is dropped and the newer sign-in is kept. Two `complete` calls for the same callback share one exchange, so the code is sent once, and the exchange runs to its end when the caller's task is cancelled. On watchOS, tvOS, and Mac Catalyst, only `start` and `complete` are available. Present the URL yourself and pass the callback URL to `complete`.
 
 ### WorkOS API in a trusted environment
 
