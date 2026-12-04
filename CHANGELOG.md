@@ -1,5 +1,33 @@
 # Changelog
 
+## [0.11.0](https://github.com/workos/workos-ios/compare/v0.10.0...v0.11.0) (2026-12-04)
+
+
+### ⚠ BREAKING CHANGES
+
+* **transport:** Type network failures as not-sent or outcome-unknown ([#60](https://github.com/workos/workos-ios/issues/60))
+
+### Features
+
+* **agents:** Add endpoint `GET /agents/registrations` ([#57](https://github.com/workos/workos-ios/issues/57)) ([21b5301](https://github.com/workos/workos-ios/commit/21b530163586b62c8d61a12a52995b10b10cfdd1))
+* **agents:** Change agents API surface ([#55](https://github.com/workos/workos-ios/issues/55)) ([d28a42e](https://github.com/workos/workos-ios/commit/d28a42eaf8067453e537cdc3ecc5576c2e9361ce))
+* **authkit:** Add the WorkOSAuthKit target with native sign-in ([#62](https://github.com/workos/workos-ios/issues/62)) ([cba0ebf](https://github.com/workos/workos-ios/commit/cba0ebfbd3e48f6f2a46cedad75ba56d41579d45))
+* **connect:** Add Connect API surface ([#57](https://github.com/workos/workos-ios/issues/57)) ([21b5301](https://github.com/workos/workos-ios/commit/21b530163586b62c8d61a12a52995b10b10cfdd1))
+* **directory_sync:** Change directory sync API surface ([#55](https://github.com/workos/workos-ios/issues/55)) ([d28a42e](https://github.com/workos/workos-ios/commit/d28a42eaf8067453e537cdc3ecc5576c2e9361ce))
+* **organizations:** Add organization API surface ([#57](https://github.com/workos/workos-ios/issues/57)) ([21b5301](https://github.com/workos/workos-ios/commit/21b530163586b62c8d61a12a52995b10b10cfdd1))
+* **session:** Add a session manager for public clients ([#61](https://github.com/workos/workos-ios/issues/61)) ([07922ff](https://github.com/workos/workos-ios/commit/07922ffd2031cc733db329463e3c69fd5ad2f91f))
+* **sso:** Add SSO API surface ([#55](https://github.com/workos/workos-ios/issues/55)) ([d28a42e](https://github.com/workos/workos-ios/commit/d28a42eaf8067453e537cdc3ecc5576c2e9361ce))
+* **transport:** Type network failures as not-sent or outcome-unknown ([#60](https://github.com/workos/workos-ios/issues/60)) ([895aee5](https://github.com/workos/workos-ios/commit/895aee503476661cf8de1ad10ac823f5f8056887))
+* **user_management:** Add user management API surface ([#57](https://github.com/workos/workos-ios/issues/57)) ([21b5301](https://github.com/workos/workos-ios/commit/21b530163586b62c8d61a12a52995b10b10cfdd1))
+* **webhooks:** Add webhook API surface ([#55](https://github.com/workos/workos-ios/issues/55)) ([d28a42e](https://github.com/workos/workos-ios/commit/d28a42eaf8067453e537cdc3ecc5576c2e9361ce))
+
+
+### Bug Fixes
+
+* **connect:** Change errors for endpoint `POST /authkit/oauth2/complete` ([#57](https://github.com/workos/workos-ios/issues/57)) ([21b5301](https://github.com/workos/workos-ios/commit/21b530163586b62c8d61a12a52995b10b10cfdd1))
+* **events:** Updated model `EventSchema` ([#55](https://github.com/workos/workos-ios/issues/55)) ([d28a42e](https://github.com/workos/workos-ios/commit/d28a42eaf8067453e537cdc3ecc5576c2e9361ce))
+* **user_management:** Change errors for endpoint `POST /user_management/authenticate` ([#57](https://github.com/workos/workos-ios/issues/57)) ([21b5301](https://github.com/workos/workos-ios/commit/21b530163586b62c8d61a12a52995b10b10cfdd1))
+
 ## [0.10.0](https://github.com/workos/workos-ios/compare/v0.9.0...v0.10.0) (2026-11-13)
 
 
