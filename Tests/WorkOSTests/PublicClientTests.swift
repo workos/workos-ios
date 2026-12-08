@@ -154,22 +154,6 @@ import Testing
         }
     }
 
-    @Test func ssoProfileAndTokenWithPKCEOmitsClientSecret() async throws {
-        let (publicClient, recorder) = Self.makePublicClient(stubs: [
-            MockURLProtocol.Stub(
-                statusCode: 200, data: Data(SSOHelpersTests.ssoTokenResponseJSON.utf8),
-                headers: [:])
-        ])
-        _ = try await publicClient.getSSOProfileAndTokenWithPKCE(
-            code: "code_123", codeVerifier: "verifier_456")
-
-        let request = try #require(recorder.lastRequest)
-        #expect(request.url?.path == "/sso/token")
-        let body = try #require(recorder.lastBody)
-        let json = try JSONSerialization.jsonObject(with: body) as? [String: Any]
-        #expect(json?["client_secret"] == nil)
-    }
-
     @Test func createDeviceUsesConfiguredClientID() async throws {
         let (publicClient, recorder) = Self.makePublicClient(stubs: [
             MockURLProtocol.Stub(

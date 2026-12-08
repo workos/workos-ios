@@ -5,8 +5,6 @@ import Foundation
 public struct RefreshTokenSessionAuthenticateRequest: Codable, Sendable, Equatable {
     /// The client ID of the application.
     public let clientId: String
-    /// The client secret of the application. May be omitted by public clients that authenticate through other means, such as a PKCE `code_verifier`.
-    public let clientSecret: String?
     public let grantType: String
     /// The refresh token to exchange for new tokens.
     public let refreshToken: String
@@ -23,14 +21,12 @@ public struct RefreshTokenSessionAuthenticateRequest: Codable, Sendable, Equatab
         clientId: String,
         grantType: String,
         refreshToken: String,
-        clientSecret: String? = nil,
         organizationId: String? = nil,
         ipAddress: String? = nil,
         deviceId: String? = nil,
         userAgent: String? = nil
     ) {
         self.clientId = clientId
-        self.clientSecret = clientSecret
         self.grantType = grantType
         self.refreshToken = refreshToken
         self.organizationId = organizationId
@@ -41,7 +37,6 @@ public struct RefreshTokenSessionAuthenticateRequest: Codable, Sendable, Equatab
 
     private enum CodingKeys: String, CodingKey {
         case clientId = "client_id"
-        case clientSecret = "client_secret"
         case grantType = "grant_type"
         case refreshToken = "refresh_token"
         case organizationId = "organization_id"

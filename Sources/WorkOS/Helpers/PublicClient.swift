@@ -168,15 +168,6 @@ public struct PublicClient: Sendable {
         )
     }
 
-    /// Exchange an SSO authorization code with PKCE for a profile and token.
-    /// No client secret is sent.
-    public func getSSOProfileAndTokenWithPKCE(
-        code: String, codeVerifier: String, requestOptions: RequestOptions? = nil
-    ) async throws -> SSOTokenResponse {
-        try await client.ssoPKCECodeExchange(
-            code: code, codeVerifier: codeVerifier, requestOptions: requestOptions)
-    }
-
     /// Initiate a device authorization flow.
     public func createDevice(requestOptions: RequestOptions? = nil) async throws
         -> DeviceAuthorizationResponse
