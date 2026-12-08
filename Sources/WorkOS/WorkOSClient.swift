@@ -5,7 +5,7 @@ import Foundation
 /// The WorkOS API client.
 ///
 /// ```swift
-/// let client = WorkOSClient(apiKey: "sk_...")
+/// let client = WorkOSClient(clientID: "client_...")
 /// ```
 ///
 /// The spec-driven resource accessors (`client.organizations`, `client.sso`,
@@ -26,8 +26,8 @@ public final class WorkOSClient: Sendable {
         self.init(configuration: configuration, transport: Transport(configuration: configuration))
     }
 
-    /// Create a client with an API key and an optional base URL override.
-    public convenience init(apiKey: String, baseURL: URL? = nil) {
-        self.init(configuration: Configuration(apiKey: apiKey, baseURL: baseURL))
+    /// Create a client with a client ID and an optional base URL override.
+    public convenience init(clientID: String? = nil, baseURL: URL? = nil) {
+        self.init(configuration: Configuration(clientID: clientID, baseURL: baseURL))
     }
 }

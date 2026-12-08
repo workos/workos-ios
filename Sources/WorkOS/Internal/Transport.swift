@@ -130,9 +130,6 @@ public struct Transport: Sendable {
         // A public client holds no API key and sends no `Authorization`
         // header. A request that needs one, such as `sso.getProfile` with the
         // user's SSO access token, carries it in `RequestOptions`.
-        if !configuration.apiKey.isEmpty {
-            request.setValue("Bearer \(configuration.apiKey)", forHTTPHeaderField: "Authorization")
-        }
         request.timeoutInterval = options?.timeout ?? configuration.timeout
 
         if let body {

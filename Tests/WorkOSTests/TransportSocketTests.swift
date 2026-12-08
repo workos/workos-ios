@@ -63,8 +63,7 @@ import Testing
 
         private static func outcome(port: UInt16) async throws -> NetworkFailure.Outcome? {
             let configuration = Configuration(
-                apiKey: "", baseURL: URL(string: "http://127.0.0.1:\(port)")!, timeout: 5,
-                maxRetries: 0)
+                baseURL: URL(string: "http://127.0.0.1:\(port)")!, timeout: 5, maxRetries: 0)
             let transport = Transport(
                 configuration: configuration, session: URLSession(configuration: .ephemeral))
             do {

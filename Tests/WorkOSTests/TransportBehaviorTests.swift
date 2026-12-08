@@ -10,41 +10,26 @@ private struct EmptyBody: Codable {}
 /// Behavioral tests for the shared transport: authentication, per-request
 /// options, typed error mapping, retries, and idempotency.
 @Suite struct TransportBehaviorTests {
-    @Test func sendsAuthorizationAndUserAgentHeaders() async throws {
+    /// A public client holds no API key, so its requests carry no
+    /// `Authorization` header at all, not an empty bearer token.
+    @Test func sendsNoAuthorizationHeaderAndAUserAgent() async throws {
         let (client, recorder) = makeTestClient()
         _ = try await client.transport.request(
             method: "GET", path: "things", query: [], body: nil, options: nil, as: EmptyBody.self)
 
         let request = try #require(recorder.lastRequest)
-        #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer sk_test_123")
+        #expect(request.value(forHTTPHeaderField: "Authorization") == nil)
         #expect(
             request.value(forHTTPHeaderField: "User-Agent")
                 == "WorkOS iOS/\(WorkOSVersion.current)")
     }
 
-    /// A public client holds no API key, so its requests carry no
-    /// `Authorization` header at all, not an empty bearer token.
-    @Test func aPublicClientSendsNoAuthorizationHeader() async throws {
-        let (client, recorder) = makeHelperTestClient(
-            apiKey: "",
-            stubs: [
-                MockURLProtocol.Stub(statusCode: 200, data: Data("{}".utf8), headers: [:])
-            ])
-        _ = try await client.transport.request(
-            method: "GET", path: "things", query: [], body: nil, options: nil, as: EmptyBody.self)
-
-        let request = try #require(recorder.lastRequest)
-        #expect(request.value(forHTTPHeaderField: "Authorization") == nil)
-    }
-
     /// `sso.getProfile` needs the user's SSO access token as a bearer token.
     /// It travels in `RequestOptions.additionalHeaders`.
     @Test func requestOptionsCarryAnAuthorizationHeader() async throws {
-        let (client, recorder) = makeHelperTestClient(
-            apiKey: "",
-            stubs: [
-                MockURLProtocol.Stub(statusCode: 200, data: Data("{}".utf8), headers: [:])
-            ])
+        let (client, recorder) = makeHelperTestClient(stubs: [
+            MockURLProtocol.Stub(statusCode: 200, data: Data("{}".utf8), headers: [:])
+        ])
         let options = RequestOptions(additionalHeaders: ["Authorization": "Bearer user_token"])
         _ = try await client.transport.request(
             method: "GET", path: "sso/profile", query: [], body: nil, options: options,

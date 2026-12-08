@@ -24,7 +24,7 @@ func makePublicClient(
     sessionConfig.protocolClasses = [MockURLProtocol.self]
     let session = URLSession(configuration: sessionConfig)
     let configuration = Configuration(
-        apiKey: "", baseURL: URL(string: "https://\(host)")!, maxRetries: 0, clientID: clientID)
+        clientID: clientID, baseURL: URL(string: "https://\(host)")!, maxRetries: 0)
     let client = WorkOSClient(
         configuration: configuration,
         transport: Transport(configuration: configuration, session: session))

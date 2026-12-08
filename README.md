@@ -157,6 +157,8 @@ This version removes:
 - The server-side helpers: session cookie sealing and token verification, actions, webhook verification, passwordless, and Vault crypto. The server SDKs keep them.
 - The SSO PKCE code exchange and the SSO logout helper. These operations need an API key on the server side.
 
+`Configuration` no longer takes `apiKey`. Its first parameter is `clientID`. `WorkOSClient(apiKey:)` is replaced by `WorkOSClient(clientID:)`. `PublicClient(clientID:)` is unchanged.
+
 A public client sends no `Authorization` header. Put the user's SSO access token in `RequestOptions.additionalHeaders` when you call `sso.getProfile`.
 
 ## Documentation

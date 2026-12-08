@@ -5,10 +5,9 @@ import Foundation
 @testable import WorkOS
 
 /// Build a mocked client like `makeTestClient`, but with a configurable
-/// client ID and API key for exercising the hand-maintained helper layer.
+/// client ID for exercising the hand-maintained helper layer.
 func makeHelperTestClient(
     clientID: String? = "client_test_123",
-    apiKey: String = "sk_test_123",
     stubs: [MockURLProtocol.Stub],
     maxRetries: Int = 3
 ) -> (WorkOSClient, RequestRecorder) {
@@ -18,8 +17,7 @@ func makeHelperTestClient(
     sessionConfig.protocolClasses = [MockURLProtocol.self]
     let session = URLSession(configuration: sessionConfig)
     let configuration = Configuration(
-        apiKey: apiKey, baseURL: URL(string: "https://\(host)")!, maxRetries: maxRetries,
-        clientID: clientID)
+        clientID: clientID, baseURL: URL(string: "https://\(host)")!, maxRetries: maxRetries)
     let client = WorkOSClient(
         configuration: configuration,
         transport: Transport(configuration: configuration, session: session))
@@ -29,13 +27,11 @@ func makeHelperTestClient(
 /// Convenience: a single canned response with a configurable client ID.
 func makeHelperTestClient(
     clientID: String? = "client_test_123",
-    apiKey: String = "sk_test_123",
     statusCode: Int = 200,
     responding body: String = "{}"
 ) -> (WorkOSClient, RequestRecorder) {
     makeHelperTestClient(
         clientID: clientID,
-        apiKey: apiKey,
         stubs: [MockURLProtocol.Stub(statusCode: statusCode, data: Data(body.utf8), headers: [:])]
     )
 }

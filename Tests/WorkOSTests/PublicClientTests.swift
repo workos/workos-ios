@@ -8,12 +8,12 @@ import Testing
 /// Tests for the hand-maintained public-client factory (H19).
 @Suite struct PublicClientTests {
     /// Build a `PublicClient` whose transport is mocked, mirroring
-    /// `makeHelperTestClient` but with an empty API key.
+    /// `makeHelperTestClient` with the public client ID.
     static func makePublicClient(
         stubs: [MockURLProtocol.Stub] = []
     ) -> (PublicClient, RequestRecorder) {
         let (client, recorder) = makeHelperTestClient(
-            clientID: "client_public_123", apiKey: "", stubs: stubs)
+            clientID: "client_public_123", stubs: stubs)
         return (PublicClient(client: client), recorder)
     }
 
@@ -92,7 +92,7 @@ import Testing
     }
 
     @Test func authenticateWithRefreshTokenThrowsWithoutClientID() async {
-        let (client, recorder) = makeHelperTestClient(clientID: nil, apiKey: "", stubs: [])
+        let (client, recorder) = makeHelperTestClient(clientID: nil, stubs: [])
         let publicClient = PublicClient(client: client)
         await #expect(throws: HelperError.missingClientID) {
             _ = try await publicClient.authenticateWithRefreshToken(refreshToken: "rt_123")
@@ -102,7 +102,7 @@ import Testing
 
     @Test func authenticateWithRefreshTokenPropagatesInvalidGrant() async {
         let (client, _) = makeHelperTestClient(
-            apiKey: "", statusCode: 400,
+            statusCode: 400,
             responding: #"{"error":"invalid_grant","error_description":"Refresh token revoked"}"#)
         let publicClient = PublicClient(client: client)
         await #expect {

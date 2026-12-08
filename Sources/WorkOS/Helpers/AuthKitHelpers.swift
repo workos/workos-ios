@@ -114,9 +114,6 @@ extension WorkOSClient {
         body.set("code_verifier", codeVerifier)
         body.set("grant_type", "authorization_code")
         body.set("client_id", resolvedClientId)
-        if !configuration.apiKey.isEmpty {
-            body.set("client_secret", configuration.apiKey)
-        }
         return try await transport.request(
             method: "POST",
             path: "user_management/authenticate",

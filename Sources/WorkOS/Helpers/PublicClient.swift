@@ -10,7 +10,7 @@ public struct PublicClient: Sendable {
 
     /// Create a public client for the given client ID. No API key is required.
     public init(clientID: String, baseURL: URL? = nil) {
-        let configuration = Configuration(apiKey: "", baseURL: baseURL, clientID: clientID)
+        let configuration = Configuration(clientID: clientID, baseURL: baseURL)
         self.init(client: WorkOSClient(configuration: configuration))
     }
 
