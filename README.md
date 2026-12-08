@@ -1,6 +1,6 @@
 # Official WorkOS iOS SDK
 
-The WorkOS iOS SDK provides convenient access to AuthKit and the WorkOS API from Swift applications. It includes public-client helpers for native authentication with PKCE, async API clients, typed models and errors, automatic retries, and pagination helpers.
+The WorkOS iOS SDK signs users in with AuthKit from Swift applications. It is a public-client SDK: it holds no API key. It includes PKCE sign-in helpers, a session manager, native sign-in on iOS, typed models and errors, and automatic retries. The WorkOS server SDKs provide the rest of the WorkOS API.
 
 ## Get started with WorkOS
 
@@ -28,7 +28,7 @@ Alternatively, add the package to your `Package.swift`:
 
 ```swift
 dependencies: [
-    .package(url: "https://github.com/workos/workos-ios", from: "0.1.0")
+    .package(url: "https://github.com/workos/workos-ios", from: "0.11.0")
 ],
 targets: [
     .target(
@@ -143,21 +143,21 @@ let response = try await signIn.complete(callbackURL: callbackURL)
 
 `signIn` throws `AuthKitSignInError.canceled` when the user closes the browser, `.denied` for an OAuth error that carries the pending `state`, `.stateMismatch` for a code without it, and `.invalidCallback` for a redirect with neither code nor error, or with an error without the pending `state`. A mismatched or invalid redirect leaves the sign-in pending, so the real redirect can still complete it. A failed code exchange throws its `WorkOSError`. When a newer `start` or a `cancel` replaces the pending sign-in while the code exchange runs, that exchange throws `.superseded`: its result is dropped and the newer sign-in is kept. Two `complete` calls for the same callback share one exchange, so the code is sent once, and the exchange runs to its end when the caller's task is cancelled. On watchOS, tvOS, and Mac Catalyst, only `start` and `complete` are available. Present the URL yourself and pass the callback URL to `complete`.
 
-### WorkOS API in a trusted environment
+## Upgrading from the full-surface SDK
 
-For server-side Swift, initialize the full client with an API key:
+Versions before this one generated the full WorkOS API. This version is a public-client SDK. It holds only the operations the WorkOS API accepts without an API key:
 
-```swift
-import Foundation
-import WorkOS
+- `sso.getProfile`, and the SSO authorization and logout URL builders
+- `userManagement.getJwks`, `authenticateWithCode`, `authenticateWithRefreshToken`, `authenticateWithDeviceCode`, `createDevice`, and the AuthKit authorization and logout URL builders
+- `PublicClient`, `SessionManager`, the PKCE helpers, and the `WorkOSAuthKit` product
 
-let workos = WorkOSClient(
-    apiKey: ProcessInfo.processInfo.environment["WORKOS_API_KEY"]!
-)
+This version removes:
 
-let organization = try await workos.organizations.create(name: "Acme, Inc.")
-print(organization.id)
-```
+- Every other API resource, for example `organizations`, `directorySync`, and `vault`. Use a [WorkOS server SDK](https://workos.com/docs/reference/client-libraries) in a trusted environment.
+- The server-side helpers: session cookie sealing and token verification, actions, webhook verification, passwordless, and Vault crypto. The server SDKs keep them.
+- The SSO PKCE code exchange and the SSO logout helper. These operations need an API key on the server side.
+
+A public client sends no `Authorization` header. Put the user's SSO access token in `RequestOptions.additionalHeaders` when you call `sso.getProfile`.
 
 ## Documentation
 
