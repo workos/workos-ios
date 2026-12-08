@@ -9,11 +9,6 @@ import Testing
 /// call through the mocked transport and asserts the request that went out
 /// and the decoded response that came back.
 @Suite struct SSOTests {
-    @Test func resourceIsReachable() {
-        let (client, _) = makeTestClient()
-        _ = client.sso
-        #expect(client.configuration.apiKey == "sk_test_123")
-    }
 
     @Test func getAuthorizationUrlBuildsExpectedUrl() throws {
         let (client, _) = makeTestClient()

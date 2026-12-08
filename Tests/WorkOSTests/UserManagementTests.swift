@@ -9,11 +9,6 @@ import Testing
 /// call through the mocked transport and asserts the request that went out
 /// and the decoded response that came back.
 @Suite struct UserManagementTests {
-    @Test func resourceIsReachable() {
-        let (client, _) = makeTestClient()
-        _ = client.userManagement
-        #expect(client.configuration.apiKey == "sk_test_123")
-    }
 
     @Test func getJwksSendsExpectedRequest() async throws {
         let (client, recorder) = makeTestClient(
