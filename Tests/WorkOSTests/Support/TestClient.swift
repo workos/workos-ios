@@ -24,7 +24,7 @@ func makeTestClient(
     sessionConfig.protocolClasses = [MockURLProtocol.self]
     let session = URLSession(configuration: sessionConfig)
     let configuration = Configuration(
-        apiKey: "sk_test_123", baseURL: URL(string: "https://\(host)")!, maxRetries: maxRetries)
+        baseURL: URL(string: "https://\(host)")!, maxRetries: maxRetries)
     let client = WorkOSClient(
         configuration: configuration,
         transport: Transport(configuration: configuration, session: session))

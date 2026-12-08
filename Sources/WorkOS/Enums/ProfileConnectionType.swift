@@ -6,7 +6,7 @@ import Foundation
 public enum ProfileConnectionType: RawRepresentable, Codable, Sendable, Hashable {
     case pending
     case adfssaml
-    case adpOidc
+    case adpOIDC
     case appleOAuth
     case auth0Migration
     case auth0SAML
@@ -14,29 +14,29 @@ public enum ProfileConnectionType: RawRepresentable, Codable, Sendable, Hashable
     case bitbucketOAuth
     case casSAML
     case classLinkSAML
-    case cleverOidc
+    case cleverOIDC
     case cloudflareSAML
     case cyberArkSAML
     case duoSAML
-    case entraIdOidc
-    case genericOidc
+    case entraIdOIDC
+    case genericOIDC
     case genericSAML
     case gitHubOAuth
     case gitLabOAuth
     case googleOAuth
-    case googleOidc
+    case googleOIDC
     case googleSAML
     case intuitOAuth
     case jumpCloudSAML
     case keycloakSAML
     case lastPassSAML
     case linkedInOAuth
-    case loginGovOidc
+    case loginGovOIDC
     case magicLink
     case microsoftOAuth
     case miniOrangeSAML
     case netIqSAML
-    case oktaOidc
+    case oktaOIDC
     case oktaSAML
     case oneLoginSAML
     case oracleSAML
@@ -61,7 +61,7 @@ public enum ProfileConnectionType: RawRepresentable, Codable, Sendable, Hashable
         switch rawValue {
         case "Pending": self = .pending
         case "ADFSSAML": self = .adfssaml
-        case "AdpOidc": self = .adpOidc
+        case "AdpOidc": self = .adpOIDC
         case "AppleOAuth": self = .appleOAuth
         case "Auth0Migration": self = .auth0Migration
         case "Auth0SAML": self = .auth0SAML
@@ -69,29 +69,29 @@ public enum ProfileConnectionType: RawRepresentable, Codable, Sendable, Hashable
         case "BitbucketOAuth": self = .bitbucketOAuth
         case "CasSAML": self = .casSAML
         case "ClassLinkSAML": self = .classLinkSAML
-        case "CleverOIDC": self = .cleverOidc
+        case "CleverOIDC": self = .cleverOIDC
         case "CloudflareSAML": self = .cloudflareSAML
         case "CyberArkSAML": self = .cyberArkSAML
         case "DuoSAML": self = .duoSAML
-        case "EntraIdOIDC": self = .entraIdOidc
-        case "GenericOIDC": self = .genericOidc
+        case "EntraIdOIDC": self = .entraIdOIDC
+        case "GenericOIDC": self = .genericOIDC
         case "GenericSAML": self = .genericSAML
         case "GitHubOAuth": self = .gitHubOAuth
         case "GitLabOAuth": self = .gitLabOAuth
         case "GoogleOAuth": self = .googleOAuth
-        case "GoogleOIDC": self = .googleOidc
+        case "GoogleOIDC": self = .googleOIDC
         case "GoogleSAML": self = .googleSAML
         case "IntuitOAuth": self = .intuitOAuth
         case "JumpCloudSAML": self = .jumpCloudSAML
         case "KeycloakSAML": self = .keycloakSAML
         case "LastPassSAML": self = .lastPassSAML
         case "LinkedInOAuth": self = .linkedInOAuth
-        case "LoginGovOidc": self = .loginGovOidc
+        case "LoginGovOidc": self = .loginGovOIDC
         case "MagicLink": self = .magicLink
         case "MicrosoftOAuth": self = .microsoftOAuth
         case "MiniOrangeSAML": self = .miniOrangeSAML
         case "NetIqSAML": self = .netIqSAML
-        case "OktaOIDC": self = .oktaOidc
+        case "OktaOIDC": self = .oktaOIDC
         case "OktaSAML": self = .oktaSAML
         case "OneLoginSAML": self = .oneLoginSAML
         case "OracleSAML": self = .oracleSAML
@@ -117,7 +117,7 @@ public enum ProfileConnectionType: RawRepresentable, Codable, Sendable, Hashable
         switch self {
         case .pending: return "Pending"
         case .adfssaml: return "ADFSSAML"
-        case .adpOidc: return "AdpOidc"
+        case .adpOIDC: return "AdpOidc"
         case .appleOAuth: return "AppleOAuth"
         case .auth0Migration: return "Auth0Migration"
         case .auth0SAML: return "Auth0SAML"
@@ -125,29 +125,29 @@ public enum ProfileConnectionType: RawRepresentable, Codable, Sendable, Hashable
         case .bitbucketOAuth: return "BitbucketOAuth"
         case .casSAML: return "CasSAML"
         case .classLinkSAML: return "ClassLinkSAML"
-        case .cleverOidc: return "CleverOIDC"
+        case .cleverOIDC: return "CleverOIDC"
         case .cloudflareSAML: return "CloudflareSAML"
         case .cyberArkSAML: return "CyberArkSAML"
         case .duoSAML: return "DuoSAML"
-        case .entraIdOidc: return "EntraIdOIDC"
-        case .genericOidc: return "GenericOIDC"
+        case .entraIdOIDC: return "EntraIdOIDC"
+        case .genericOIDC: return "GenericOIDC"
         case .genericSAML: return "GenericSAML"
         case .gitHubOAuth: return "GitHubOAuth"
         case .gitLabOAuth: return "GitLabOAuth"
         case .googleOAuth: return "GoogleOAuth"
-        case .googleOidc: return "GoogleOIDC"
+        case .googleOIDC: return "GoogleOIDC"
         case .googleSAML: return "GoogleSAML"
         case .intuitOAuth: return "IntuitOAuth"
         case .jumpCloudSAML: return "JumpCloudSAML"
         case .keycloakSAML: return "KeycloakSAML"
         case .lastPassSAML: return "LastPassSAML"
         case .linkedInOAuth: return "LinkedInOAuth"
-        case .loginGovOidc: return "LoginGovOidc"
+        case .loginGovOIDC: return "LoginGovOidc"
         case .magicLink: return "MagicLink"
         case .microsoftOAuth: return "MicrosoftOAuth"
         case .miniOrangeSAML: return "MiniOrangeSAML"
         case .netIqSAML: return "NetIqSAML"
-        case .oktaOidc: return "OktaOIDC"
+        case .oktaOIDC: return "OktaOIDC"
         case .oktaSAML: return "OktaSAML"
         case .oneLoginSAML: return "OneLoginSAML"
         case .oracleSAML: return "OracleSAML"
@@ -182,7 +182,7 @@ public enum ProfileConnectionType: RawRepresentable, Codable, Sendable, Hashable
     public static let allKnownCases: [ProfileConnectionType] = [
         .pending,
         .adfssaml,
-        .adpOidc,
+        .adpOIDC,
         .appleOAuth,
         .auth0Migration,
         .auth0SAML,
@@ -190,29 +190,29 @@ public enum ProfileConnectionType: RawRepresentable, Codable, Sendable, Hashable
         .bitbucketOAuth,
         .casSAML,
         .classLinkSAML,
-        .cleverOidc,
+        .cleverOIDC,
         .cloudflareSAML,
         .cyberArkSAML,
         .duoSAML,
-        .entraIdOidc,
-        .genericOidc,
+        .entraIdOIDC,
+        .genericOIDC,
         .genericSAML,
         .gitHubOAuth,
         .gitLabOAuth,
         .googleOAuth,
-        .googleOidc,
+        .googleOIDC,
         .googleSAML,
         .intuitOAuth,
         .jumpCloudSAML,
         .keycloakSAML,
         .lastPassSAML,
         .linkedInOAuth,
-        .loginGovOidc,
+        .loginGovOIDC,
         .magicLink,
         .microsoftOAuth,
         .miniOrangeSAML,
         .netIqSAML,
-        .oktaOidc,
+        .oktaOIDC,
         .oktaSAML,
         .oneLoginSAML,
         .oracleSAML,

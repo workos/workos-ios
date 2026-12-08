@@ -85,7 +85,7 @@ import Testing
         #expect(json?["code"] as? String == "code_123")
         #expect(json?["code_verifier"] as? String == "verifier_456")
         #expect(json?["client_id"] as? String == "client_test_123")
-        #expect(json?["client_secret"] as? String == "sk_test_123")
+        #expect(json?["client_secret"] == nil)
         #expect(response.user.id == "user_01E4ZCR3C56J083X43JQXF3JK5")
     }
 

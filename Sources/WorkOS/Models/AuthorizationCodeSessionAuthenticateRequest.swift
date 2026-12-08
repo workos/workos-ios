@@ -5,8 +5,6 @@ import Foundation
 public struct AuthorizationCodeSessionAuthenticateRequest: Codable, Sendable, Equatable {
     /// The client ID of the application.
     public let clientId: String
-    /// The client secret of the application. May be omitted by public clients that authenticate through other means, such as a PKCE `code_verifier`.
-    public let clientSecret: String?
     public let grantType: String
     /// The authorization code received from the redirect.
     public let code: String
@@ -27,7 +25,6 @@ public struct AuthorizationCodeSessionAuthenticateRequest: Codable, Sendable, Eq
         clientId: String,
         grantType: String,
         code: String,
-        clientSecret: String? = nil,
         codeVerifier: String? = nil,
         invitationToken: String? = nil,
         ipAddress: String? = nil,
@@ -36,7 +33,6 @@ public struct AuthorizationCodeSessionAuthenticateRequest: Codable, Sendable, Eq
         signalsId: String? = nil
     ) {
         self.clientId = clientId
-        self.clientSecret = clientSecret
         self.grantType = grantType
         self.code = code
         self.codeVerifier = codeVerifier
@@ -49,7 +45,6 @@ public struct AuthorizationCodeSessionAuthenticateRequest: Codable, Sendable, Eq
 
     private enum CodingKeys: String, CodingKey {
         case clientId = "client_id"
-        case clientSecret = "client_secret"
         case grantType = "grant_type"
         case code
         case codeVerifier = "code_verifier"

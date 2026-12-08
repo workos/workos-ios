@@ -41,7 +41,7 @@ import Testing
         maxRetries: Int = 0
     ) -> (SessionManager, RequestRecorder) {
         let (client, recorder) = makeHelperTestClient(
-            clientID: "client_public_123", apiKey: "", stubs: stubs, maxRetries: maxRetries)
+            clientID: "client_public_123", stubs: stubs, maxRetries: maxRetries)
         let manager = SessionManager(
             client: PublicClient(client: client), store: store, now: { now })
         return (manager, recorder)
