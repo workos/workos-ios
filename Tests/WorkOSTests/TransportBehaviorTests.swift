@@ -22,6 +22,38 @@ private struct EmptyBody: Codable {}
                 == "WorkOS iOS/\(WorkOSVersion.current)")
     }
 
+    /// A public client holds no API key, so its requests carry no
+    /// `Authorization` header at all, not an empty bearer token.
+    @Test func aPublicClientSendsNoAuthorizationHeader() async throws {
+        let (client, recorder) = makeHelperTestClient(
+            apiKey: "",
+            stubs: [
+                MockURLProtocol.Stub(statusCode: 200, data: Data("{}".utf8), headers: [:])
+            ])
+        _ = try await client.transport.request(
+            method: "GET", path: "things", query: [], body: nil, options: nil, as: EmptyBody.self)
+
+        let request = try #require(recorder.lastRequest)
+        #expect(request.value(forHTTPHeaderField: "Authorization") == nil)
+    }
+
+    /// `sso.getProfile` needs the user's SSO access token as a bearer token.
+    /// It travels in `RequestOptions.additionalHeaders`.
+    @Test func requestOptionsCarryAnAuthorizationHeader() async throws {
+        let (client, recorder) = makeHelperTestClient(
+            apiKey: "",
+            stubs: [
+                MockURLProtocol.Stub(statusCode: 200, data: Data("{}".utf8), headers: [:])
+            ])
+        let options = RequestOptions(additionalHeaders: ["Authorization": "Bearer user_token"])
+        _ = try await client.transport.request(
+            method: "GET", path: "sso/profile", query: [], body: nil, options: options,
+            as: EmptyBody.self)
+
+        let request = try #require(recorder.lastRequest)
+        #expect(request.value(forHTTPHeaderField: "Authorization") == "Bearer user_token")
+    }
+
     @Test func requestOptionsOverrideHeadersAndTimeout() async throws {
         let (client, recorder) = makeTestClient()
         let options = RequestOptions(additionalHeaders: ["X-Test-Header": "test-value"], timeout: 5)

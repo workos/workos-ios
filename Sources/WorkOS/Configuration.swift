@@ -4,7 +4,9 @@ import Foundation
 
 /// Client configuration: credentials, endpoint, and request-policy defaults.
 public struct Configuration: Sendable {
-    /// The API key sent as a bearer token on every request.
+    /// The API key sent as a bearer token on every request. Empty for a
+    /// public client, which sends no `Authorization` header. Never put an
+    /// API key in an app binary.
     public var apiKey: String
     /// The base URL all request paths are resolved against.
     public var baseURL: URL
