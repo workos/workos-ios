@@ -45,18 +45,6 @@ enum HelperSupport {
         }
         return Data(base64Encoded: base64)
     }
-
-    /// Constant-time string equality, safe for signature comparison.
-    static func constantTimeEquals(_ lhs: String, _ rhs: String) -> Bool {
-        let lhsBytes = Array(lhs.utf8)
-        let rhsBytes = Array(rhs.utf8)
-        guard lhsBytes.count == rhsBytes.count else { return false }
-        var diff: UInt8 = 0
-        for index in 0..<lhsBytes.count {
-            diff |= lhsBytes[index] ^ rhsBytes[index]
-        }
-        return diff == 0
-    }
 }
 
 extension WorkOSError {

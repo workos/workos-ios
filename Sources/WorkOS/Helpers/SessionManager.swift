@@ -290,7 +290,7 @@ public actor SessionManager {
         guard case .signedIn(let session) = state else {
             throw SessionManagerError.notSignedIn
         }
-        let claims = try? Session.parseJWTPayload(session.accessToken)
+        let claims = JWTClaims.parseUnverified(session.accessToken)
         // The actor is free while the network call runs. A sign-out or a new
         // sign-in that lands in that window publishes a new generation, and
         // the result below must then be dropped.
@@ -358,7 +358,7 @@ public actor SessionManager {
     }
 
     private func isExpired(_ accessToken: String) -> Bool {
-        guard let claims = try? Session.parseJWTPayload(accessToken), let exp = claims.exp else {
+        guard let claims = JWTClaims.parseUnverified(accessToken), let exp = claims.exp else {
             return true
         }
         let expiresAt = Date(timeIntervalSince1970: TimeInterval(exp))
