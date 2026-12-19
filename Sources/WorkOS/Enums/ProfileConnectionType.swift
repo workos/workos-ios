@@ -24,10 +24,13 @@ public enum ProfileConnectionType: RawRepresentable, Codable, Sendable, Hashable
     case gitHubOAuth
     case gitLabOAuth
     case googleOAuth
+    case authentikOIDC
     case googleOIDC
     case googleSAML
     case intuitOAuth
     case jumpCloudSAML
+    case authentikSAML
+    case keycloakOIDC
     case keycloakSAML
     case lastPassSAML
     case linkedInOAuth
@@ -79,10 +82,13 @@ public enum ProfileConnectionType: RawRepresentable, Codable, Sendable, Hashable
         case "GitHubOAuth": self = .gitHubOAuth
         case "GitLabOAuth": self = .gitLabOAuth
         case "GoogleOAuth": self = .googleOAuth
+        case "AuthentikOIDC": self = .authentikOIDC
         case "GoogleOIDC": self = .googleOIDC
         case "GoogleSAML": self = .googleSAML
         case "IntuitOAuth": self = .intuitOAuth
         case "JumpCloudSAML": self = .jumpCloudSAML
+        case "AuthentikSAML": self = .authentikSAML
+        case "KeycloakOIDC": self = .keycloakOIDC
         case "KeycloakSAML": self = .keycloakSAML
         case "LastPassSAML": self = .lastPassSAML
         case "LinkedInOAuth": self = .linkedInOAuth
@@ -135,10 +141,13 @@ public enum ProfileConnectionType: RawRepresentable, Codable, Sendable, Hashable
         case .gitHubOAuth: return "GitHubOAuth"
         case .gitLabOAuth: return "GitLabOAuth"
         case .googleOAuth: return "GoogleOAuth"
+        case .authentikOIDC: return "AuthentikOIDC"
         case .googleOIDC: return "GoogleOIDC"
         case .googleSAML: return "GoogleSAML"
         case .intuitOAuth: return "IntuitOAuth"
         case .jumpCloudSAML: return "JumpCloudSAML"
+        case .authentikSAML: return "AuthentikSAML"
+        case .keycloakOIDC: return "KeycloakOIDC"
         case .keycloakSAML: return "KeycloakSAML"
         case .lastPassSAML: return "LastPassSAML"
         case .linkedInOAuth: return "LinkedInOAuth"
@@ -200,10 +209,13 @@ public enum ProfileConnectionType: RawRepresentable, Codable, Sendable, Hashable
         .gitHubOAuth,
         .gitLabOAuth,
         .googleOAuth,
+        .authentikOIDC,
         .googleOIDC,
         .googleSAML,
         .intuitOAuth,
         .jumpCloudSAML,
+        .authentikSAML,
+        .keycloakOIDC,
         .keycloakSAML,
         .lastPassSAML,
         .linkedInOAuth,
