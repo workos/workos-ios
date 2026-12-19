@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/workos/workos-ios/compare/v0.11.0...v0.12.0) (2026-12-19)
+
+
+### Features
+
+* **sso:** Add `AuthentikOIDC`, `AuthentikSAML`, and `KeycloakOIDC` to `ProfileConnectionType` ([#67](https://github.com/workos/workos-ios/issues/67)) ([f799360](https://github.com/workos/workos-ios/commit/f799360c6d9ebf54717e7c1a8925174cc3c4be2f))
+
 ## [0.11.0](https://github.com/workos/workos-ios/compare/v0.10.0...v0.11.0) (2026-12-10)
 
 
