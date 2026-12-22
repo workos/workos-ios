@@ -32,6 +32,21 @@ import Testing
         #expect(query["screen_hint"] == "sign-up")
     }
 
+    @Test func authorizationUrlPercentEncodesPlusInLoginHint() throws {
+        let (client, _) = makeHelperTestClient(clientID: "client_abc")
+        let url = try client.getAuthKitAuthorizationUrl(
+            redirectUri: "https://example.com/callback",
+            loginHint: "ana+work@acme.com"
+        )
+
+        let rawQuery = try #require(url.query)
+        #expect(
+            rawQuery.contains("login_hint=ana%2Bwork@acme.com")
+                || rawQuery.contains("login_hint=ana%2Bwork%40acme.com"))
+        #expect(!rawQuery.contains("ana+work"))
+        #expect(queryDictionary(of: url)["login_hint"] == "ana+work@acme.com")
+    }
+
     @Test func authorizationUrlThrowsWithoutClientID() {
         let (client, _) = makeHelperTestClient(clientID: nil)
         #expect(throws: HelperError.missingClientID) {

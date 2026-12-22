@@ -109,6 +109,8 @@ public struct Transport: Sendable {
         var components = URLComponents(string: urlString) ?? URLComponents()
         if !query.isEmpty {
             components.queryItems = (components.queryItems ?? []) + query
+            components.percentEncodedQuery = components.percentEncodedQuery?
+                .replacingOccurrences(of: "+", with: "%2B")
         }
         return components.url ?? configuration.baseURL
     }
